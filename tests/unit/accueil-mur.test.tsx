@@ -44,7 +44,9 @@ vi.mock("next-intl/server", async () => {
 
 import { BlocMur } from "@/components/accueil/BlocMur";
 import { ListeMurs } from "@/components/accueil/ListeMurs";
-import { encoderCurseurMurs } from "@/modules/communaute/adresse";
+import { encoderCurseurMurs, type RequeteBrute } from "@/modules/communaute/adresse";
+import { isHangingPromiseRejectionError, makeURLDataHangingPromise } from "next/dist/server/dynamic-rendering-utils";
+import { DynamicServerError } from "next/dist/client/components/hooks-server-context";
 import type { MurPublic } from "@/modules/communaute/types";
 
 const DATE = "2026-11-10T08:15:30.123456+00";
@@ -87,11 +89,39 @@ describe("BlocMur", () => {
     expect(container.querySelector("section")).not.toBeNull();
   });
 
-  it("erreur de lecture : le bloc est masqué, la page d'accueil ne tombe pas", async () => {
+  it("erreur de lecture : le bloc est masqué, la page d'accueil ne tombe pas, l'erreur est journalisée avec sa cause", async () => {
     const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
-    faux.lireMurs.mockRejectedValue(new Error("boom"));
+    const boom = new Error("boom");
+    faux.lireMurs.mockRejectedValue(boom);
     const { container } = rendre(<>{await BlocMur({ locale: "fr" })}</>);
     expect(container.textContent).toBe("");
+    expect(erreurs).toHaveBeenCalledWith("[communaute] lecture du mur impossible : bloc masqué", boom);
+    erreurs.mockRestore();
+  });
+
+  it("pré-rendu : la promesse de searchParams interrompue par Next (HANGING_PROMISE_REJECTION) est relancée, rien n'est journalisé", async () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    // Vraie promesse de Next pour searchParams pendant un pré-rendu : rejetée quand le pré-rendu s'arrête.
+    const arret = new AbortController();
+    const requete = makeURLDataHangingPromise<RequeteBrute>(arret.signal, "/[locale]", "searchParams", null);
+    const rendu = BlocMur({ locale: "fr", requete });
+    arret.abort();
+    const erreur = await rendu.then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(isHangingPromiseRejectionError(erreur)).toBe(true);
+    expect(erreurs).not.toHaveBeenCalled();
+    expect(faux.lireMurs).not.toHaveBeenCalled();
+    erreurs.mockRestore();
+  });
+
+  it("rendu dynamique forcé par Next (DynamicServerError) pendant la lecture : l'erreur est relancée, rien n'est journalisé", async () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    const dynamique = new DynamicServerError("TEST_lecture dynamique");
+    faux.lireMurs.mockRejectedValue(dynamique);
+    await expect(BlocMur({ locale: "fr" })).rejects.toBe(dynamique);
+    expect(erreurs).not.toHaveBeenCalled();
     erreurs.mockRestore();
   });
 
