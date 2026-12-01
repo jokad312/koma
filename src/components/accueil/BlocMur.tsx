@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { unstable_rethrow } from "next/navigation";
 import { TitreVitrine } from "@/components/ui/TitreVitrine";
 import { lireNomSite } from "@/lib/reglages";
 import { analyserRequeteMurs, type RequeteBrute } from "@/modules/communaute/adresse";
@@ -15,8 +16,11 @@ export async function BlocMur({ locale, requete, niveau = 2 }: { locale: Locale;
   try {
     const curseur = requete ? analyserRequeteMurs(await requete) : null;
     page = curseur ? await lireMurs(curseur) : await listerMurs();
-  } catch {
-    console.error("[communaute] lecture du mur impossible : bloc masqué");
+  } catch (erreur) {
+    // Au pré-rendu, la lecture de searchParams interrompt le rendu par une erreur interne de Next.js : elle doit remonter
+    // (le bloc est alors rendu à la requête, dans son Suspense), et ne pas être prise pour un échec de lecture du mur.
+    unstable_rethrow(erreur);
+    console.error("[communaute] lecture du mur impossible : bloc masqué", erreur);
     return null;
   }
   if (page.murs.length === 0) return null;
