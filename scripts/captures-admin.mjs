@@ -41,7 +41,9 @@ const TOUTES_LES_VUES = [
   ["modifier-article", "Modifier un article TEST_", "/fr/admin/blog/00000000-0000-4000-8916-00000000ab01", "06-nouvel-article.png"],
   // Story 9.16 i : fenêtres de création et de modification d'un Code promo (codes TEST_ semés ci-dessous). Rien n'est envoyé.
   // Étape 8 (story 9.16, pages sans maquette) : maquette null, ni côte à côte ni superposition ; mêmes captures sinon.
-  ["taches", "Tâches", "/fr/admin/taches", null],
+  ["taches", "À faire", "/fr/admin/taches", null],
+  // C1 : page Indicateurs (cible du « Voir plus » d'Indicateurs), sans maquette.
+  ["indicateurs", "Indicateurs", "/fr/admin/indicateurs", null],
   ["univers", "Univers", "/fr/admin/univers", null],
   ["utilisateurs", "Utilisateurs", "/fr/admin/utilisateurs", null],
   ["evenements", "Événements", "/fr/admin/evenements", null],

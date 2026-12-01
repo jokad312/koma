@@ -605,3 +605,27 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-b-site-francais-uniquement.md`
   summary: Mise en ligne (9.9) : recopier `supabase/templates/code-connexion.html` (français seul) et le sujet « Code de connexion » sur le projet Supabase de PRODUCTION, sinon l'ancien email bilingue partira.
   evidence: revue de B (2026-11-22) ; le modèle n'est appliqué au projet distant qu'à la main (Authentication › Email Templates).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: Admin mobile à 320 px : la barre d'onglets du bas déborde (document de 357 px de large : 3 onglets + bouton « Plus » de 59 px), alors que les captures de la 9.16 j (2026-11-21) n'en montraient pas. 375 et 390 px sont bons.
+  evidence: rapport des captures de C1 (docs/captures-admin/c1/rapport.json, 2026-12-01) ; pas causé par C1 (avec « Tâches », les onglets étaient plus larges : 308 px contre 291 px) ; apparu dans un commit postérieur au 2026-11-21 (9.17, A3-bis ou B), non identifié. Rappel : le contrôle 320 px des e2e est aveugle en émulation Pixel 5.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: Aperçu « Demandes d'annulation » du tableau de bord : ne compte que les demandes de type `demande`, pas les annulations de Pass (`demande_pass`) ; il peut afficher 0 alors qu'une demande de Pass est ouverte.
+  evidence: `TacheRemboursement` (src/modules/commande/admin-queries.ts:280, 320) ; comportement déjà présent avant C1 (`compte("demande")`), relevé par la revue de C1 (2026-12-01). À trancher : compter les deux types, ou libellé « commandes » seulement.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: La fonction SQL `tableau_trop_percus` n'est plus appelée par le code depuis C1 (les trop-perçus sont sur la page « À faire » via TachesArgent).
+  evidence: aucune occurrence dans src/ ; retrait par une migration, exclue de C1. À décider avec la 9.9 (supabase db diff complet).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: L'entrée « Tableau de bord » reste visible à l'Assistant, qui reçoit une 404 (droits chiffre_affaires.voir et paiements.graphiques), alors que « Indicateurs », aux mêmes droits, est `adminSeulement`.
+  evidence: navigation-entrees.ts ; e2e « un Assistant voit toujours la 404 sur le tableau de bord » ; antérieur à C1. À trancher par Jonathan : masquer l'entrée ou donner à l'Assistant une page d'accueil admin.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: Test e2e instable en local, suite complète seulement : `tests/e2e/accueils.spec.ts:137` (mobile, retour vers /fr/panier après connexion) échoue sur `toHaveURL(/\/fr\/panier$/)` (adresse vide après 5 s).
+  evidence: 2 échecs en suite complète le 2026-12-01 (Node 26 puis Node 24), vert quand il est lancé seul ; la première compilation de /fr/panier prend 2,5 s sous la charge. Sans lien avec C1 (ni connexion ni panier touchés). À surveiller en CI ; piste : délai de `toHaveURL` plus long sur ce test.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
+  summary: Avec « réduire les animations », la règle de `src/app/globals.css` (`transition-duration: 0.01ms !important` sur tous les éléments) transforme TOUT changement de style en transition (propriété « all » par défaut) : une valeur calculée ne change qu'à l'image suivante, ce qui fausse toute mesure faite juste après un changement de style.
+  evidence: trouvé en C1 (2026-12-01) : le chiffre des cartes de l'admin était mesuré à son ancienne taille (37 px au lieu de 26 px) ; corrigé localement par `transition-none` sur ChiffreAjuste, e2e en mouvement réduit. Piste globale (à décider) : `transition: none !important` ou ne viser que les éléments qui ont une transition.

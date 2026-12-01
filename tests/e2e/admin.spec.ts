@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import { connecterCompteTest, lireEnv, restesProduit, retirerProduit, semerProduit, service, sqlBloc, type ProduitTest } from "./police-outils";
 
 // Zone admin : un visiteur est envoyé vers la connexion avec le chemin de retour ; un Compte sans rôle voit la 404.
@@ -116,6 +116,76 @@ const env = lireEnv();
 test.describe("tableau de bord (9.16 c)", () => {
   test.describe.configure({ timeout: 120_000 });
 
+  // C1 : un montant tient dans sa carte. D'abord le vrai montant affiché (police chargée, sans rien toucher), puis « 999 999,00 $US » posé dans
+  // la page du navigateur (donnée de test, rien en base, aucun paiement simulé). Le chiffre s'adapte à la carte : jamais sous 16 px, une seule
+  // ligne (jamais coupé en plein nombre), texte entièrement dans la zone intérieure de la carte (marges comprises), sans défilement horizontal.
+  // À 1024 et 1366 px : contexte de bureau neuf (densité 1, sans mode mobile, police pas encore en cache), comme les captures ; c'est là que
+  // la police chargée après le premier calcul faisait déborder « 0,00 $US » (corrigé par le recalcul à « loadingdone »). À 390 px : projet mobile.
+  test("un montant de 999 999,00 $US tient dans la carte « Revenu total » à 1024, 1366 et 390 px", async ({ page: pageMobile, browser, baseURL }) => {
+    test.skip(!env, "variables Supabase absentes");
+    const supprimer = await connecterCompteTest(pageMobile, env!, "test-e2e-c1-montant-", "admin");
+    const TEST_MONTANT = "999 999,00 $US";
+    const cookies = await pageMobile.context().cookies();
+    const contextes: BrowserContext[] = [];
+    let page: Page = pageMobile;
+    const carte = () => page.locator("[data-carte-chiffre]").filter({ hasText: "Revenu total" });
+    const chiffre = () => carte().locator("[data-chiffre-ajuste]");
+    const mesurer = () =>
+      carte().evaluate((c) => {
+        const n = c.querySelector("[data-chiffre-ajuste]") as HTMLElement;
+        const style = getComputedStyle(c);
+        const rc = c.getBoundingClientRect();
+        // Zone intérieure de la carte : sans la bordure ni la marge intérieure.
+        const gauche = rc.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        const droite = rc.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+        const plage = document.createRange();
+        plage.selectNodeContents(n);
+        const rt = plage.getBoundingClientRect();
+        return {
+          texte: n.textContent,
+          taille: parseFloat(getComputedStyle(n).fontSize),
+          dansLaCarte: rt.left >= gauche - 0.5 && rt.right <= droite + 0.5,
+          lignes: new Set([...plage.getClientRects()].map((r) => Math.round(r.top))).size,
+          defilement: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+    const verifier = async (largeur: number, cas: string) => {
+      // Mesure unique, une fois les polices chargées et après une courte pause : l'état que voit la personne (pas « finit par tenir »).
+      await page.waitForTimeout(500);
+      const m = await mesurer();
+      expect(m.dansLaCarte, `${largeur} px, ${cas} : le texte sort de la zone intérieure de la carte ${JSON.stringify(m)}`).toBe(true);
+      expect(m.taille, `${largeur} px, ${cas} : taille du chiffre`).toBeGreaterThanOrEqual(16);
+      expect(m.lignes, `${largeur} px, ${cas} : le montant est coupé sur plusieurs lignes`).toBe(1);
+      expect(m.defilement, `${largeur} px, ${cas} : défilement horizontal`).toBe(false);
+    };
+    try {
+      for (const largeur of [1024, 1366, 390]) {
+        // Chaque largeur de bureau a son propre contexte neuf (cache vide) : la police n'y est pas encore chargée au premier calcul.
+        if (largeur >= 1024) {
+          // Mêmes réglages que scripts/captures-admin.mjs.
+          const ctx = await browser.newContext({ viewport: { width: largeur, height: 768 }, reducedMotion: "reduce", baseURL });
+          await ctx.addCookies(cookies);
+          await ctx.addInitScript(() => window.localStorage.setItem("ks-theme", "sombre"));
+          contextes.push(ctx);
+          page = await ctx.newPage();
+        } else page = pageMobile;
+        await page.setViewportSize({ width: largeur, height: 900 });
+        await page.goto("/fr/admin");
+        await expect(chiffre()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await verifier(largeur, "montant réel");
+        await chiffre().locator("[translate=no]").evaluate((n, texte) => {
+          n.textContent = texte;
+        }, TEST_MONTANT);
+        await expect(chiffre()).toHaveText(TEST_MONTANT);
+        await verifier(largeur, TEST_MONTANT);
+      }
+    } finally {
+      for (const ctx of contextes) await ctx.close();
+      await supprimer();
+    }
+  });
+
   test("l'Admin voit les 4 cartes, le graphique des 30 jours, Performance du jour et les deux « Voir plus »", async ({ page }) => {
     test.skip(!env, "variables Supabase absentes");
     const supprimer = await connecterCompteTest(page, env!, "test-e2e-916c-admin-", "admin");
@@ -129,27 +199,50 @@ test.describe("tableau de bord (9.16 c)", () => {
       await expect(page.locator("[data-barre]")).toHaveCount(30);
       await expect(page.getByRole("heading", { name: "Performance du jour" })).toBeVisible();
       await expect(page.getByText(/^Ventes du \d{2}\/\d{2}\/\d{4} :$/)).toBeVisible();
-      await expect(page.getByRole("link", { name: "Voir plus (toutes les tâches)" })).toHaveAttribute("href", "/fr/admin/taches");
-      const versIndicateurs = page.getByRole("link", { name: "Voir plus (tous les indicateurs)" });
-      await expect(versIndicateurs).toHaveAttribute("href", "#indicateurs");
-      await versIndicateurs.click();
-      await expect(page.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toBeInViewport();
-      // Rien de l'existant n'a disparu : sélecteur de période, toutes les tâches.
+      // C1 (Q3) : le bas garde le sélecteur de période ; les listes complètes des tâches et des indicateurs ont leur propre page.
       await expect(page.getByRole("group", { name: "Période des graphiques et des commandes payées" })).toBeAttached();
-      await expect(page.getByRole("heading", { level: 2, name: "Toutes les tâches" })).toBeAttached();
+      await expect(page.getByRole("heading", { level: 2, name: "Toutes les tâches" })).toHaveCount(0);
+      await expect(page.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      // C1 (Q1) : « Voir plus » d'Indicateurs mène à la page Indicateurs, focus sur le titre.
+      const versIndicateurs = page.getByRole("link", { name: "Voir plus (tous les indicateurs)" });
+      await expect(versIndicateurs).toHaveAttribute("href", "/fr/admin/indicateurs");
+      await versIndicateurs.click();
+      await expect(page).toHaveURL(/\/fr\/admin\/indicateurs$/);
+      const titreIndicateurs = page.getByRole("heading", { level: 1, name: "Indicateurs" });
+      await expect(titreIndicateurs).toBeFocused();
+      await expect(page).toHaveTitle(/Indicateurs/);
+      await expect(page.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toBeVisible();
+      // 7 et 30 jours côte à côte pour chaque indicateur (décision du 2026-12-01).
+      const sm1 = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name: /^SM-1 ·/ }) });
+      await expect(sm1.locator("dt")).toHaveText(["7 jours", "30 jours"]);
+      await expect(page.getByRole("navigation", { name: "Administration" }).getByRole("link", { name: "Indicateurs" })).toHaveAttribute("aria-current", "page");
+
+      // C1 (Q2) : « Voir plus » d'À faire mène à la page « À faire » (adresse /admin/taches inchangée).
+      await page.goto("/fr/admin");
+      const versTaches = page.getByRole("link", { name: "Voir plus (toutes les tâches)" });
+      await expect(versTaches).toHaveAttribute("href", "/fr/admin/taches");
+      await versTaches.click();
+      await expect(page).toHaveURL(/\/fr\/admin\/taches$/);
+      await expect(page.getByRole("heading", { level: 1, name: "À faire" })).toBeVisible();
+      await expect(page).toHaveTitle(/À faire/);
     } finally {
       await supprimer();
     }
   });
 
-  test("un Assistant voit toujours la 404 sur le tableau de bord", async ({ page }) => {
+  test("un Assistant voit toujours la 404 sur le tableau de bord et sur la page Indicateurs", async ({ page }) => {
     test.skip(!env, "variables Supabase absentes");
     const supprimer = await connecterCompteTest(page, env!, "test-e2e-916c-assistant-", "assistant");
     try {
       await page.goto("/fr/admin");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Page introuvable/);
       await expect(page.getByText("Produits publiés", { exact: true })).toHaveCount(0);
+      // C1 : la page Indicateurs lui est refusée de la même façon.
+      await page.goto("/fr/admin/indicateurs");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Page introuvable/);
+      await expect(page.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toHaveCount(0);
     } finally {
       await supprimer();
     }

@@ -25,11 +25,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin/ta
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Metadata.admin" });
-  // Page d'administration : jamais indexée.
+  const tt = await getTranslations({ locale, namespace: "Admin.taches" });
+  // Page d'administration : jamais indexée. Titre « À faire » (C1, Q2 ; l'adresse /admin/taches ne change pas).
   return construireMetadata({
     locale,
     chemin: CHEMIN,
-    titre: t("titre"),
+    titre: tt("titre"),
     description: t("description"),
     nomSite: await lireNomSite(),
     indexable: false,

@@ -593,22 +593,11 @@
       },
       "taches": {
         "titre": "À faire",
-        "vide": "Aucune tâche en attente.",
         "illisible": "Lecture impossible",
         "ouvrir": "Ouvrir",
         "ouvrirTache": "Ouvrir : {tache}",
         "mesures": "Mesures à recevoir",
-        "annulations": "Demandes d'annulation",
-        "remboursements": "Remboursements à confirmer",
-        "remplacements": "Réclamations et remplacements",
-        "tropPercus": "Trop-perçus à rembourser",
-        "stock": "Stock à vérifier",
-        "photos": "Photos à valider",
-        "retraits": "Retraits de photo demandés",
-        "realisations": "Réalisations à valider",
-        "messages": "Messages de contact",
-        "anomalies": "Anomalies",
-        "toutes": "Toutes les tâches"
+        "annulations": "Demandes d'annulation"
       },
       "indicateurs": {
         "titre": "Indicateurs",
@@ -721,6 +710,7 @@
     },
     "nav": {
       "tableau": "Tableau de bord",
+      "indicateurs": "Indicateurs",
       "libelle": "Administration",
       "reglages": "Réglages",
       "messages": "Messages",
@@ -729,7 +719,7 @@
       "univers": "Univers",
       "blog": "Blog",
       "evenements": "Événements",
-      "taches": "Tâches",
+      "taches": "À faire",
       "prestataires": "Prestataires",
       "commandes": "Commandes",
       "codesPromo": "Codes promo",
@@ -2349,7 +2339,7 @@
       }
     },
     "taches": {
-      "titre": "Tâches",
+      "titre": "À faire",
       "intro": "Ce qui demande ton attention. Les envois d'email abandonnés après plusieurs essais apparaissent ici.",
       "vide": "Aucune tâche en attente.",
       "erreurLecture": "Les tâches n'ont pas pu être lues. Recharge la page.",

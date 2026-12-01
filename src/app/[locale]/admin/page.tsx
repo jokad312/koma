@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Banknote, Package, Percent, ShoppingCart, type LucideIcon } from "lucide-react";
-import { ApercuTaches, CartesTaches } from "@/components/admin/tableau/CartesTaches";
+import { ApercuTaches } from "@/components/admin/tableau/CartesTaches";
 import { CommandesPayees } from "@/components/admin/tableau/CommandesPayees";
 import { GraphiqueBarres } from "@/components/admin/tableau/GraphiqueBarres";
 import { GraphiqueJours } from "@/components/admin/tableau/GraphiqueJours";
-import { ApercuIndicateurs, Indicateurs } from "@/components/admin/tableau/Indicateurs";
+import { ApercuIndicateurs } from "@/components/admin/tableau/Indicateurs";
 import { PerformanceJour } from "@/components/admin/tableau/PerformanceJour";
 import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { CarteChiffre } from "@/components/admin/ui/CarteChiffre";
@@ -38,11 +38,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin">)
 }
 
 // Tableau de bord (story 9.8, partie 2) : réservé à l'Admin. Le droit est vérifié sur la page elle-même (le layout ne suffit pas),
-// puis chaque fonction d'agrégats le revérifie en base. La page ne lit que les cinq fonctions de la partie 1, les vues de la
-// story 9.7 et les compteurs de tâches ; aucune donnée personnelle n'est lue ni affichée.
+// puis chaque fonction d'agrégats le revérifie en base. Depuis C1, la page ne lit que tableau_commandes_payees, tableau_paiements,
+// tableau_chiffres et les deux compteurs de l'aperçu « À faire » (aucune vue de la story 9.7) ; aucune donnée personnelle n'est lue ni affichée.
 // Mise en page de la maquette depuis 9.16 c (E1 à E15) : cartes de chiffres, graphique des 30 jours, Performance du jour, « À faire » et
-// « Indicateurs » avec « Voir plus ». Tout ce qui existait et n'est pas sur la maquette reste, plus bas : intro, sélecteur 7 / 30 jours,
-// graphiques par prestataire et par famille, nouvelles commandes payées, toutes les tâches, tous les indicateurs.
+// « Indicateurs » avec « Voir plus ». Plus bas : intro, sélecteur 7 / 30 jours, graphiques par prestataire et par famille, nouvelles commandes payées.
+// Depuis C1 (Q3), la liste des tâches est sur la page « À faire » (/admin/taches ; les nouveaux messages de contact restent comptés par le badge
+// « Messages » du menu) et tous les indicateurs sur la page Indicateurs (/admin/indicateurs).
 async function TableauSelonDroit({ locale, recherche }: { locale: Locale; recherche: Promise<{ [cle: string]: string | string[] | undefined }> }) {
   await exigerAdminPage(locale, CHEMIN, "admin.acceder");
   await exigerAdminPage(locale, CHEMIN, "chiffre_affaires.voir");
@@ -80,7 +81,7 @@ async function TableauSelonDroit({ locale, recherche }: { locale: Locale; recher
           ) : (
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {cartesChiffres(chiffres, { usd, taux: (taux) => t("chiffres.taux", { taux }), aucuneDonnee: t("chiffres.aucuneDonnee") }).map((c) => (
-                <li key={c.cle} className="grid">
+                <li key={c.cle} className="grid min-w-0">
                   <CarteChiffre icone={ICONES_CHIFFRES[c.cle]} chiffre={c.chiffre} texte={c.texte} nombre={c.nombre} libelle={t(`chiffres.${c.cle}`)} />
                 </li>
               ))}
@@ -151,9 +152,6 @@ async function TableauSelonDroit({ locale, recherche }: { locale: Locale; recher
             </div>
           )}
         </section>
-
-        <CartesTaches cartes={donnees.taches} />
-        <Indicateurs donnees={donnees} maintenant={maintenant} />
       </div>
     </CoqueAdmin>
   );

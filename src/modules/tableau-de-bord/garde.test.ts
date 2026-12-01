@@ -9,12 +9,13 @@ const DOSSIERS = [join(RACINE, "src/modules/tableau-de-bord"), join(RACINE, "src
 const SOURCES = [
   ...DOSSIERS.flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts")).map((f) => join(d, f))),
   join(RACINE, "src/app/[locale]/admin/page.tsx"),
+  join(RACINE, "src/app/[locale]/admin/indicateurs/page.tsx"),
 ];
 
 const VUES_PERMISES = ["vue_visites_jour", "vue_entonnoir_jour", "vue_ventes_origine", "vue_ventes_code_promo", "vue_deuxiemes_achats", "vue_desinscriptions_jour"];
-const FONCTIONS_PERMISES = ["tableau_commandes_payees", "tableau_paiements", "tableau_echecs_paiement", "tableau_delai_mesures", "tableau_trop_percus", "tableau_chiffres", "compter_photos_a_traiter"];
-// Seuls ces compteurs de tâches existants sont importés ; la page n'en lit que des nombres.
-const HELPERS_PERMIS = ["lireTachesAdmin", "compterMessagesNouveaux", "lireMesuresARecevoir", "lireTachesRemboursement"];
+const FONCTIONS_PERMISES = ["tableau_commandes_payees", "tableau_paiements", "tableau_echecs_paiement", "tableau_delai_mesures", "tableau_chiffres"];
+// Seuls ces compteurs de tâches existants sont importés ; la page n'en lit que des nombres. C1 : listes resserrées à ce que le module lit encore.
+const HELPERS_PERMIS = ["lireMesuresARecevoir", "lireTachesRemboursement"];
 
 // Tout appel .from( ou .rpc( doit porter un littéral entre guillemets doubles : ni apostrophes, ni backticks, ni variable, ni alias.
 function appels(texte: string, nom: "from" | "rpc"): { argument: string; litteral: string | null }[] {

@@ -50,43 +50,14 @@ export async function ApercuTaches({ cartes }: { cartes: readonly CarteTache[] }
 }
 
 // Lien « Voir plus → » de la maquette (E11, E15) : le texte visible est dans le nom accessible, précisé pour les lecteurs d'écran.
-// Une ancre (« #… ») reste sur la page telle quelle (période choisie comprise) ; un chemin passe par le lien de la langue courante.
+// Le chemin passe par le lien de la langue courante (depuis C1, les deux « Voir plus » mènent à une page).
 export function VoirPlus({ href, texte, precision }: { href: string; texte: string; precision: string }) {
-  const classes = "t-label inline-flex min-h-touch items-center gap-2 self-end text-text-primary underline";
-  const contenu = (
-    <>
+  return (
+    <Link href={href} className="t-label inline-flex min-h-touch items-center gap-2 self-end text-text-primary underline" data-voir-plus="">
       <span>
         {texte} <span className="sr-only">{precision}</span>
       </span>
       <ArrowRight aria-hidden="true" className="size-6 shrink-0" strokeWidth={2} />
-    </>
-  );
-  return href.startsWith("#") ? (
-    <a href={href} className={classes} data-voir-plus="">
-      {contenu}
-    </a>
-  ) : (
-    <Link href={href} className={classes} data-voir-plus="">
-      {contenu}
     </Link>
-  );
-}
-
-// Toutes les tâches (UX-DR43) : les 11 cartes, plus bas sur la page.
-export async function CartesTaches({ cartes }: { cartes: readonly CarteTache[] }) {
-  const t = await getTranslations("Admin.tableau.taches");
-  const aucune = cartes.every((c) => c.nombre === 0);
-  return (
-    <section id="toutes-les-taches" aria-labelledby="tableau-taches" className="flex flex-col gap-3">
-      <h2 id="tableau-taches" className="t-label text-[24px] leading-8">
-        {t("toutes")}
-      </h2>
-      {aucune ? <p className="t-body text-text-secondary">{t("vide")}</p> : null}
-      <ul className="grid grid-cols-1 gap-ecart-cartes sm:grid-cols-2 lg:grid-cols-3">
-        {cartes.map((c) => (
-          <Carte key={c.cle} c={c} t={textes(t, c)} />
-        ))}
-      </ul>
-    </section>
   );
 }
