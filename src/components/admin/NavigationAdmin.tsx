@@ -26,7 +26,7 @@ const GLYPHE_MENU = "☰";
 //  - ordinateur (lg et plus, décision 4 du 2026-11-16) : menu latéral fixe à gauche, pleine hauteur, bord droit de 4 px : logo, « ADMINISTRATION », trait,
 //    puis les groupes (le premier sans titre visible, comme la maquette) ; l'entrée courante est un bloc de la couleur du fond, collé au bord droit, au
 //    texte un peu plus grand, avec un trait rouge de 4 px à gauche (repère qui ne dépend pas que de la couleur, décision 2) ;
-//  - en dessous : barre d'onglets fixe en bas (58 px) avec Tableau de bord, Commandes, Tâches et le bouton ☰ « Plus » (story 9.8b) ; le panneau « Plus » liste le
+//  - en dessous : barre d'onglets fixe en bas (58 px) avec Tableau de bord, Commandes, À faire et le bouton ☰ « Plus » (story 9.8b) ; le panneau « Plus » liste le
 //    reste, « Voir le site », le thème, la langue et la déconnexion.
 // Chaque lien n'existe qu'une fois dans le DOM : les groupes sont aplatis en dessous de lg (display: contents) et les entrées qui ne sont pas principales y sont masquées.
 // L'encart « Besoin d'aide ? » est retiré (Q7) : « Aide » et « Voir le site » sont dans le menu du profil (BandeauAdmin).

@@ -147,7 +147,7 @@ export function ListeCommandesAdmin({
       <section aria-label={t("chiffres.libelle")}>
         <ul className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${cartes.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
           {cartes.map((c) => (
-            <li key={c.cle} className="grid">
+            <li key={c.cle} className="grid min-w-0">
               <CarteChiffre icone={c.icone} chiffre={c.chiffre} texte={c.texte} {...("nombre" in c ? { nombre: c.nombre } : {})} libelle={t(`chiffres.${c.cle}`)} />
             </li>
           ))}

@@ -57,10 +57,13 @@ async function coque(enfants: React.ReactNode) {
   return CoqueAdmin({ children: enfants });
 }
 
-// Ordre des maquettes (décision Q6 du 2026-11-15) : Prestataires avant Codes promo.
-const NOMS_ADMIN = ["Tableau de bord", "Commandes", "Tâches", "Produits", "Univers", "Utilisateurs", "Événements", "Scan", "Galerie", "Blog", "Messages", "Prestataires", "Codes promo", "Réglages"];
-// Droits par rôle (inchangés par la 9.16 b) : l'Assistant voit tout sauf « Utilisateurs » (droit roles.gerer).
-const NOMS_ASSISTANT = NOMS_ADMIN.filter((n) => n !== "Utilisateurs");
+// Ordre des maquettes (décision Q6 du 2026-11-15) : Prestataires avant Codes promo. C1 : « Indicateurs » juste après « Tableau de bord » (Admin seul, Q1),
+// « Tâches » renommé « À faire » (Q2).
+const NOMS_ADMIN = ["Tableau de bord", "Indicateurs", "Commandes", "À faire", "Produits", "Univers", "Utilisateurs", "Événements", "Scan", "Galerie", "Blog", "Messages", "Prestataires", "Codes promo", "Réglages"];
+// Droits par rôle (inchangés par la 9.16 b) : l'Assistant voit tout sauf « Utilisateurs » (droit roles.gerer) et « Indicateurs » (C1).
+const NOMS_ASSISTANT = NOMS_ADMIN.filter((n) => n !== "Utilisateurs" && n !== "Indicateurs");
+// Barre du bas mobile : entrées de tous les jours ; le reste est dans le panneau « Plus ».
+const NOMS_BARRE = ["Tableau de bord", "Commandes", "À faire"];
 const BOUTON_PROFIL = "AT, menu du profil : Alice Test, Administrateur";
 
 beforeEach(() => {
@@ -82,6 +85,8 @@ describe("CoqueAdmin : disposition en L", () => {
     expect(noms.filter((n) => NOMS_ADMIN.includes(n ?? ""))).toEqual(NOMS_ADMIN);
     expect(liens.find((l) => l.textContent === "Réglages")?.getAttribute("href")).toBe("/admin/reglages");
     expect(liens.find((l) => l.textContent === "Utilisateurs")?.getAttribute("href")).toBe("/admin/utilisateurs");
+    expect(liens.find((l) => l.textContent === "Indicateurs")?.getAttribute("href")).toBe("/admin/indicateurs");
+    expect(liens.find((l) => l.textContent === "À faire")?.getAttribute("href")).toBe("/admin/taches");
     expect(liens.find((l) => l.textContent === "Scan")?.getAttribute("href")).toBe("/scan");
     const courante = liens.filter((l) => l.getAttribute("aria-current") === "page");
     expect(courante.map((l) => l.textContent)).toEqual(["Réglages"]);
@@ -187,11 +192,13 @@ describe("CoqueAdmin : disposition en L", () => {
     expect(screen.getByRole("navigation", { name: "Administration" })).toBeTruthy();
   });
 
-  it("droits par rôle : l'Admin voit les 14 entrées ; l'Assistant les mêmes sauf « Utilisateurs », rien de plus", async () => {
+  it("droits par rôle : l'Admin voit les 15 entrées ; l'Assistant les mêmes sauf « Utilisateurs » et « Indicateurs », rien de plus", async () => {
     compte.role = "assistant";
     rendre(await coque("x"));
     const nav = screen.getByRole("navigation", { name: "Administration" });
     expect(within(nav).queryByRole("link", { name: "Utilisateurs" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Indicateurs" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "À faire" })).toBeTruthy();
     expect(
       within(nav)
         .getAllByRole("link")
@@ -205,6 +212,7 @@ describe("CoqueAdmin : disposition en L", () => {
     compte.role = null;
     rendre(await coque("x"));
     expect(within(screen.getByRole("navigation", { name: "Administration" })).queryByRole("link", { name: "Utilisateurs" })).toBeNull();
+    expect(within(screen.getByRole("navigation", { name: "Administration" })).queryByRole("link", { name: "Indicateurs" })).toBeNull();
   });
 
   describe("menu du profil (Q8)", () => {
@@ -301,6 +309,22 @@ describe("CoqueAdmin : disposition en L", () => {
     expect(lien.className).toContain("border-transparent");
   });
 
+  it("C1 : la barre du haut nomme « Indicateurs » sur /admin/indicateurs et « À faire » sur /admin/taches ; une seule entrée courante", async () => {
+    for (const [courant, nom] of [
+      ["/admin/indicateurs", "Indicateurs"],
+      ["/admin/taches", "À faire"],
+    ] as const) {
+      chemin.courant = courant;
+      const { unmount } = rendre(await coque("x"));
+      expect(within(screen.getByRole("banner")).getByText(nom, { selector: "p" })).toBeTruthy();
+      const courantes = within(screen.getByRole("navigation", { name: "Administration" }))
+        .getAllByRole("link")
+        .filter((l) => l.getAttribute("aria-current") === "page");
+      expect(courantes.map((l) => l.textContent)).toEqual([nom]);
+      unmount();
+    }
+  });
+
   it("libellés en anglais", async () => {
     chemin.courant = "/admin/reglages";
     rendre(await coque("x"), "en");
@@ -325,14 +349,14 @@ describe("CoqueAdmin : disposition en L", () => {
   });
 
   describe("menu ☰ « Plus » sur mobile (UX-DR42)", () => {
-    it("la barre du bas montre Tableau de bord, Commandes, Tâches et le bouton Plus (cible de 44 px, annoncé comme dialogue)", async () => {
+    it("la barre du bas montre Tableau de bord, Commandes, À faire et le bouton Plus (cible de 44 px, annoncé comme dialogue)", async () => {
       chemin.courant = "/admin/commandes";
       rendre(await coque("x"));
       const nav = screen.getByRole("navigation", { name: "Administration" });
       const visibles = within(nav)
         .getAllByRole("link")
         .filter((l) => l.closest("li") && !l.closest("li")?.className.includes("hidden"));
-      expect(visibles.map((l) => l.textContent)).toEqual(["Tableau de bord", "Commandes", "Tâches"]);
+      expect(visibles.map((l) => l.textContent)).toEqual(NOMS_BARRE);
       const bouton = within(nav).getByRole("button", { name: /Plus/ });
       expect(bouton.className).toContain("min-h-touch");
       expect(bouton.getAttribute("aria-haspopup")).toBe("dialog");
@@ -350,7 +374,7 @@ describe("CoqueAdmin : disposition en L", () => {
       const dialogue = screen.getByRole("dialog", { name: "Autres pages d'administration" });
       expect(bouton.getAttribute("aria-expanded")).toBe("true");
       const liens = within(dialogue).getAllByRole("link");
-      expect(liens.map((l) => l.textContent)).toEqual([...NOMS_ADMIN.slice(3), "Voir le site"]);
+      expect(liens.map((l) => l.textContent)).toEqual([...NOMS_ADMIN.filter((n) => !NOMS_BARRE.includes(n)), "Voir le site"]);
       for (const lien of liens) expect(lien.className).toContain("min-h-touch");
       expect(dialogue.contains(document.activeElement)).toBe(true);
       await user.keyboard("{Escape}");

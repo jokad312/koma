@@ -1,5 +1,6 @@
 // Entrées de la navigation de l'admin (story 9.10 ; ordre des maquettes depuis 9.16 b, décision Q6) : groupes avec titre, seulement les pages qui existent (chaque story qui crée une page admin ajoute sa ligne ici).
-// « adminSeulement » : l'entrée n'est montrée qu'à l'Admin (la page refuse de toute façon l'Assistant, droit « roles.gerer »).
+// « adminSeulement » : l'entrée n'est montrée qu'à l'Admin (la page refuse de toute façon l'Assistant).
+// L'entrée « taches » mène à la page « À faire » (C1, Q2 : libellé renommé, adresse /admin/taches inchangée).
 export type EntreeNavigation = { cle: string; href: string; adminSeulement?: boolean };
 export type GroupeNavigation = { cle: "navigation" | "communaute" | "reglages"; entrees: readonly EntreeNavigation[] };
 
@@ -8,6 +9,8 @@ export const GROUPES: readonly GroupeNavigation[] = [
     cle: "navigation",
     entrees: [
       { cle: "tableau", href: "/admin" },
+      // Page Indicateurs (C1, Q1) : réservée à l'Admin, comme la page (droits chiffre_affaires.voir et paiements.graphiques).
+      { cle: "indicateurs", href: "/admin/indicateurs", adminSeulement: true },
       { cle: "commandes", href: "/admin/commandes" },
       { cle: "taches", href: "/admin/taches" },
       { cle: "produits", href: "/admin/produits" },

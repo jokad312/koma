@@ -593,22 +593,11 @@
       },
       "taches": {
         "titre": "To do",
-        "vide": "No pending tasks.",
         "illisible": "Could not be read",
         "ouvrir": "Open",
         "ouvrirTache": "Open: {tache}",
         "mesures": "Measurements to receive",
-        "annulations": "Cancellation requests",
-        "remboursements": "Refunds to confirm",
-        "remplacements": "Claims and replacements",
-        "tropPercus": "Overpayments to refund",
-        "stock": "Stock to check",
-        "photos": "Photos to approve",
-        "retraits": "Photo removals requested",
-        "realisations": "Creations to approve",
-        "messages": "Contact messages",
-        "anomalies": "Anomalies",
-        "toutes": "All tasks"
+        "annulations": "Cancellation requests"
       },
       "indicateurs": {
         "titre": "Indicators",
@@ -721,6 +710,7 @@
     },
     "nav": {
       "tableau": "Dashboard",
+      "indicateurs": "Indicators",
       "libelle": "Administration",
       "reglages": "Settings",
       "messages": "Messages",
@@ -729,7 +719,7 @@
       "univers": "Universes",
       "blog": "Blog",
       "evenements": "Events",
-      "taches": "Tasks",
+      "taches": "To do",
       "prestataires": "Providers",
       "commandes": "Orders",
       "codesPromo": "Promo codes",
@@ -2349,7 +2339,7 @@
       }
     },
     "taches": {
-      "titre": "Tasks",
+      "titre": "To do",
       "intro": "What needs your attention. Emails given up on after several attempts appear here.",
       "vide": "No pending task.",
       "erreurLecture": "The tasks could not be read. Reload the page.",

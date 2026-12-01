@@ -24,13 +24,13 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-import { ApercuTaches, CartesTaches } from "@/components/admin/tableau/CartesTaches";
+import { ApercuTaches } from "@/components/admin/tableau/CartesTaches";
 import { GraphiqueJours } from "@/components/admin/tableau/GraphiqueJours";
 import { ApercuIndicateurs, Indicateurs } from "@/components/admin/tableau/Indicateurs";
 import { PerformanceJour } from "@/components/admin/tableau/PerformanceJour";
 import { formaterUsd, serieParJour } from "@/modules/tableau-de-bord/calculs";
 import { joursFenetre } from "@/modules/tableau-de-bord/periode";
-import type { CarteTache, DonneesTableau } from "@/modules/tableau-de-bord/queries";
+import type { CarteTache, DonneesIndicateurs } from "@/modules/tableau-de-bord/queries";
 
 const TEST_MAINTENANT = new Date("2026-11-17T10:00:00Z");
 const TEST_JOURS = joursFenetre(30, TEST_MAINTENANT);
@@ -39,15 +39,14 @@ const TEST_PAIEMENTS = [
   { jour: "2026-11-17", prestataire: "maishapay", famille: "cosplay", commandes: 1, montant_cents: 5500 },
 ];
 const TEST_CHIFFRES = { produitsPublies: 4, commandesPayees: 7, revenuCents: 12345, tentativesReussies: 3, tentativesTerminees: 4, evenementsAVenir: 2, pass7: 1, pass30: 5 };
-const TEST_TACHES: CarteTache[] = (
-  ["mesures", "annulations", "remboursements", "remplacements", "tropPercus", "stock", "photos", "retraits", "realisations", "messages", "anomalies"] as const
-).map((cle, i) => ({ cle, nombre: i === 1 ? null : i, href: "/admin/taches" }));
+const TEST_TACHES: CarteTache[] = [
+  { cle: "mesures", nombre: 0, href: "/admin/taches" },
+  { cle: "annulations", nombre: null, href: "/admin/taches" },
+];
 
-function donnees(partiel: Partial<DonneesTableau> = {}): DonneesTableau {
+function donnees(partiel: Partial<DonneesIndicateurs> = {}): DonneesIndicateurs {
   return {
-    commandesPayees: [],
     paiements: TEST_PAIEMENTS,
-    tropPercus: [],
     echecs7: [],
     echecs30: [],
     delai7: { lignesRecues: 0, lignesEnAttente: 0, delaiMoyenHeures: null },
@@ -58,9 +57,7 @@ function donnees(partiel: Partial<DonneesTableau> = {}): DonneesTableau {
     ventesCodes: [],
     deuxiemesAchats: { clientsPayants: 0, clientsDeuxAchats: 0 },
     desinscriptions: [],
-    taches: TEST_TACHES,
     chiffres: TEST_CHIFFRES,
-    ventesJour: [],
     ...partiel,
   };
 }
@@ -162,12 +159,6 @@ describe("À faire et Indicateurs de la maquette (Q12, Q13, décisions 2 et 3)",
     expect(lien.getAttribute("href")).toBe("/admin/taches");
   });
 
-  it("Toutes les tâches : les 11 cartes", async () => {
-    rendre(await CartesTaches({ cartes: TEST_TACHES }));
-    const section = screen.getByRole("region", { name: "Toutes les tâches" });
-    expect(within(section).getAllByRole("listitem")).toHaveLength(11);
-  });
-
   it("Indicateurs : Ventes payées (SM-1) sur 7 et 30 jours, Événements et Pass vendus, « Voir plus » vers la liste complète", async () => {
     rendre(await ApercuIndicateurs({ donnees: donnees(), maintenant: TEST_MAINTENANT }));
     const section = screen.getByRole("region", { name: "Indicateurs" });
@@ -176,7 +167,7 @@ describe("À faire et Indicateurs de la maquette (Q12, Q13, décisions 2 et 3)",
     expect(within(section).getByText(texteComplet("Événements à venir : 2"))).toBeTruthy();
     expect(within(section).getByText(texteComplet("Pass vendus (7 jours) : 1"))).toBeTruthy();
     expect(within(section).getByText(texteComplet("Pass vendus (30 jours) : 5"))).toBeTruthy();
-    expect(within(section).getByRole("link", { name: "Voir plus (tous les indicateurs)" }).getAttribute("href")).toBe("#indicateurs");
+    expect(within(section).getByRole("link", { name: "Voir plus (tous les indicateurs)" }).getAttribute("href")).toBe("/admin/indicateurs");
   });
 
   it("Indicateurs : zones illisibles annoncées, aucun zéro inventé", async () => {
@@ -190,10 +181,10 @@ describe("À faire et Indicateurs de la maquette (Q12, Q13, décisions 2 et 3)",
     expect(screen.getAllByText("Aucune donnée sur la période")).toHaveLength(2);
   });
 
-  it("Tous les indicateurs : ancre #indicateurs ; SM-4 calculé avec les mêmes chiffres (plus de « epic 7 pas encore construit »)", async () => {
+  it("Tous les indicateurs : section sans cible de focus (C1 : le focus va au titre de la page) ; SM-4 calculé avec les mêmes chiffres (plus de « epic 7 pas encore construit »)", async () => {
     const { container } = rendre(await Indicateurs({ donnees: donnees(), maintenant: TEST_MAINTENANT }));
-    // Cible de « Voir plus » : focusable par le lien d'ancre (tabIndex -1), hors de l'ordre de tabulation.
-    expect(container.querySelector("section#indicateurs")?.getAttribute("tabindex")).toBe("-1");
+    // C1 : « Voir plus » mène à la page Indicateurs, dont le titre reçoit le focus ; la section n'est plus une cible focalisable.
+    expect(container.querySelector("section#indicateurs")?.hasAttribute("tabindex")).toBe(false);
     expect(screen.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toBeTruthy();
     const sm4 = screen.getByRole("heading", { name: /SM-4/ }).closest("li") as HTMLElement;
     expect(sm4.textContent).toContain("2 événements à venir, 1 Pass vendu");
