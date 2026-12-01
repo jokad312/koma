@@ -49,6 +49,10 @@ const TOUTES_LES_VUES = [
   ["evenements", "Événements", "/fr/admin/evenements", null],
   ["nouvel-evenement", "Nouvel événement", "/fr/admin/evenements/nouveau", null],
   ["galerie", "Galerie", "/fr/admin/galerie", null],
+  // C2-a : une pastille dont la liste est vide (aucun retrait demandé sur la base de développement) et la fenêtre « + DÉPOSER UNE PHOTO » ouverte.
+  ["galerie-publiees", "Galerie : pastille « Publiées » (grille de cartes)", "/fr/admin/galerie?vue=publiees", null],
+  ["galerie-vide", "Galerie : liste vide (Retraits demandés)", "/fr/admin/galerie?vue=retraits", null],
+  ["galerie-deposer", "Galerie : fenêtre « + Déposer une photo »", "/fr/admin/galerie?deposer=1", null],
   ["messages", "Messages", "/fr/admin/messages", null],
   ["prestataires", "Prestataires", "/fr/admin/prestataires", null],
   ["reglages", "Réglages", "/fr/admin/reglages", null],
@@ -313,7 +317,8 @@ async function sessionTest(role) {
 }
 
 async function contexte(navigateur, cookies, { largeur, hauteur, theme }) {
-  const ctx = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: "reduce" });
+  // Locale et fuseau de Jonathan (Goma) : dates comme chez lui (01/12/2026, pas 12/01/2026).
+  const ctx = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: "reduce", locale: "fr-FR", timezoneId: "Africa/Lubumbashi" });
   await ctx.addCookies(cookies);
   await ctx.addInitScript((t) => {
     try {
@@ -381,7 +386,8 @@ function mesures(page) {
 
 async function principal() {
   mkdirSync(RACINE, { recursive: true });
-  const navigateur = await chromium.launch();
+  // --lang : le champ date natif suit la langue de lancement de Chromium (la locale du contexte ne suffit pas).
+  const navigateur = await chromium.launch({ args: ["--lang=fr-FR"] });
   const rapport = { vues: {}, largeurs: {}, assistant: null, admin: null };
   try {
     // Restes d'un passage interrompu : commande et événement d'abord (la commande référence un Compte et des produits TEST_).

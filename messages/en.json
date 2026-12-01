@@ -608,7 +608,7 @@
         "nonMesure": "Not measured yet",
         "aucuneDonnee": "No data in this period",
         "acces": "Direct access",
-        "sm1": "SM-1 · Paid sales",
+        "sm1": "SM-1 · Sales collected",
         "sm2": "SM-2 · Hero clicks",
         "sm3": "SM-3 · Product page shares",
         "sm4": "SM-4 · Event alerts and Passes sold",
@@ -680,7 +680,7 @@
         "voirPlus": "See more",
         "voirPlusTaches": "(all tasks)",
         "voirPlusIndicateurs": "(all indicators)",
-        "sm1": "Paid sales (SM-1)",
+        "sm1": "Sales collected",
         "evenementsPass": "Events and Passes sold",
         "evenements": "Upcoming events: <nb>{nombre}</nb>",
         "pass7": "Passes sold (7 days): <nb>{nombre}</nb>",
@@ -2815,14 +2815,6 @@
       "accordWhatsapp": "Consent received on WhatsApp on {date}",
       "captureJointe": "Consent screenshot attached (private storage)",
       "retraitDemande": "Removal requested by the customer",
-      "aValider": {
-        "titre": "To approve (<nb>{nombre}</nb>)",
-        "vide": "No photo to approve."
-      },
-      "publiees": {
-        "titre": "Published (<nb>{nombre}</nb>)",
-        "vide": "No published photo."
-      },
       "actions": {
         "valider": "Approve and publish",
         "refuser": "Reject",
@@ -2870,12 +2862,11 @@
         "majeur": "The person confirmed to me they are 18 or older",
         "capture": "WhatsApp consent screenshot (optional)",
         "captureAide": "Kept in private storage, never published.",
+        "choisirPhoto": "Choose a photo",
+        "photoChoisie": "Photo chosen: {nom}",
+        "aucunePhoto": "No photo chosen",
         "deposer": "Add the photo",
         "succes": "Photo added: it is in the “To approve” list."
-      },
-      "retraits": {
-        "titre": "Removals requested (<nb>{nombre}</nb>)",
-        "vide": "No removal requested."
       },
       "confirmation": {
         "refuser": "Reject this photo? It will never be published and its original will be deleted.",
@@ -2891,10 +2882,6 @@
         "kit": "Creation: kit {kit}",
         "preuve": "Proof of purchase: order {commande}, paid on {date}",
         "rang": "Approved Creation no. {rang}"
-      },
-      "realisations": {
-        "titre": "Creations to approve (<nb>{nombre}</nb>)",
-        "vide": "No Creation to approve."
       },
       "passOffert": {
         "titre": "Free Pass (\"10 free Passes\" operation)",
@@ -2930,7 +2917,44 @@
           "libelle": "Alt text in English",
           "aide": "The same description, in English."
         }
-      }
+      },
+      "deposerPhoto": "Upload a photo",
+      "chiffres": {
+        "libelle": "Gallery photos",
+        "aValider": "To approve",
+        "realisations": "Creations to approve",
+        "retraits": "Removal requests",
+        "publiees": "Published"
+      },
+      "vues": {
+        "libelle": "Filter photos",
+        "a-traiter": "To handle",
+        "a-valider": "To approve",
+        "realisations": "Creations",
+        "retraits": "Removal requests",
+        "publiees": "Published"
+      },
+      "liste": "Photos",
+      "nombre": "<nb>{nombre}</nb> {nombre, plural, one {photo} other {photos}}",
+      "etiquette": {
+        "aValider": "To approve",
+        "realisation": "Creation",
+        "retrait": "Removal requested"
+      },
+      "vide": {
+        "a-traiter": "Nothing to handle: no photo to approve, no Creation, no removal request.",
+        "a-valider": "No photo to approve.",
+        "realisations": "No Creation to approve.",
+        "retraits": "No removal request.",
+        "publiees": "No published photo."
+      },
+      "passOffertPanneau": {
+        "titre": "Free Passes",
+        "intro": "Approved Creations: give their author a free Pass.",
+        "vide": "No approved Creation yet.",
+        "photo": "Creation no. {rang}: kit {kit}"
+      },
+      "apercuAbsent": "Preview unavailable"
     },
     "ui": {
       "precedente": "Previous page",

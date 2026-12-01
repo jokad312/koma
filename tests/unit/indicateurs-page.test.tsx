@@ -132,6 +132,8 @@ describe("page Indicateurs (C1)", () => {
     rendre(await page());
     expect(screen.queryByRole("group", { name: /Période/ })).toBeNull();
     expect(libellesFenetres(/^SM-1 ·/)).toEqual(["7 jours", "30 jours"]);
+    // C2-a : le code SM reste sur la page Indicateurs, avec le nouveau libellé.
+    expect(screen.getByRole("heading", { level: 3, name: "SM-1 · Ventes encaissées" })).toBeTruthy();
     expect(libellesFenetres(/^SM-C2 ·/)).toEqual(["7 jours", "30 jours"]);
     const sm4 = screen.getByRole("heading", { name: /SM-4/ }).closest("li") as HTMLElement;
     expect(sm4.textContent).toContain("2 événements à venir, 1 Pass vendu");

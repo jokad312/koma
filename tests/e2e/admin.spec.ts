@@ -203,6 +203,9 @@ test.describe("tableau de bord (9.16 c)", () => {
       await expect(page.getByRole("group", { name: "Période des graphiques et des commandes payées" })).toBeAttached();
       await expect(page.getByRole("heading", { level: 2, name: "Toutes les tâches" })).toHaveCount(0);
       await expect(page.getByRole("heading", { level: 2, name: "Tous les indicateurs" })).toHaveCount(0);
+      // C2-a : « Ventes encaissées », sans code SM au tableau de bord.
+      await expect(page.getByRole("heading", { level: 3, name: "Ventes encaissées" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Indicateurs" })).not.toContainText("SM-");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
       // C1 (Q1) : « Voir plus » d'Indicateurs mène à la page Indicateurs, focus sur le titre.
@@ -671,6 +674,63 @@ test.describe("codes promo (9.16 i)", () => {
         retirer();
         expect(await restes()).toBe(0);
       }
+    }
+  });
+});
+
+// C2-a : Galerie dans le modèle C. Comptes TEST_ réels, supprimés à la fin ; aucune photo créée ni modifiée (les actions sont prouvées par les
+// tests unitaires et SQL de la story 8.2). Pastilles et fenêtre de dépôt passent par l'adresse ; rien ne déborde à 390 px.
+test.describe("galerie (C2-a)", () => {
+  test.describe.configure({ timeout: 120_000 });
+  const CARTES = ["À valider", "Réalisations à valider", "Retraits demandés", "Publiées"];
+
+  test("l'Admin voit les compteurs et les pastilles (« À traiter » par défaut) ; « + Déposer une photo » ouvre la fenêtre, Échap ramène à la vue", async ({ page }) => {
+    test.skip(!env, "variables Supabase absentes");
+    const supprimer = await connecterCompteTest(page, env!, "test-e2e-c2a-admin-", "admin");
+    try {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.goto("/fr/admin/galerie");
+      const chiffres = page.getByRole("region", { name: "Photos de la galerie" });
+      for (const libelle of CARTES) await expect(chiffres.getByText(libelle, { exact: true })).toBeVisible();
+      const pastilles = page.getByRole("list", { name: "Filtrer les photos" });
+      await expect(pastilles.getByRole("link", { name: "À traiter", exact: true })).toHaveAttribute("aria-current", "true");
+
+      await pastilles.getByRole("link", { name: "Publiées", exact: true }).click();
+      await expect(page).toHaveURL(/\/fr\/admin\/galerie\?vue=publiees$/);
+      await expect(pastilles.getByRole("link", { name: "Publiées", exact: true })).toHaveAttribute("aria-current", "true");
+
+      await page.getByRole("link", { name: "Déposer une photo" }).click();
+      await expect(page).toHaveURL(/\/fr\/admin\/galerie\?vue=publiees&deposer=1$/);
+      const fenetre = page.locator("[data-fenetre-formulaire]");
+      await expect(fenetre.getByRole("heading", { level: 1, name: "Déposer une photo reçue par WhatsApp" })).toBeVisible();
+      await attendreHydratation(page, "[data-fenetre-formulaire] input[type=file]");
+      await expect(fenetre.getByRole("button", { name: "Déposer la photo" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page).toHaveURL(/\/fr\/admin\/galerie\?vue=publiees$/);
+      await expect(fenetre).toHaveCount(0);
+
+      // À 390 px : liste et fenêtre sans défilement horizontal.
+      await page.setViewportSize({ width: 390, height: 844 });
+      for (const adresse of ["/fr/admin/galerie", "/fr/admin/galerie?vue=publiees", "/fr/admin/galerie?deposer=1"]) {
+        await page.goto(adresse);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }
+    } finally {
+      await supprimer();
+    }
+  });
+
+  test("l'Assistant voit la Galerie sans le panneau des Pass offerts", async ({ page }) => {
+    test.skip(!env, "variables Supabase absentes");
+    const supprimer = await connecterCompteTest(page, env!, "test-e2e-c2a-assistant-", "assistant");
+    try {
+      await page.goto("/fr/admin/galerie");
+      await expect(page.getByRole("heading", { level: 1, name: "Galerie" })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Filtrer les photos" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Pass offerts" })).toHaveCount(0);
+    } finally {
+      await supprimer();
     }
   });
 });
