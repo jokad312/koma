@@ -608,7 +608,7 @@
         "nonMesure": "Pas encore mesuré",
         "aucuneDonnee": "Aucune donnée sur la période",
         "acces": "Accès direct",
-        "sm1": "SM-1 · Ventes payées",
+        "sm1": "SM-1 · Ventes encaissées",
         "sm2": "SM-2 · Clics sur le héros",
         "sm3": "SM-3 · Partages de fiches",
         "sm4": "SM-4 · Alertes événement et Pass vendus",
@@ -680,7 +680,7 @@
         "voirPlus": "Voir plus",
         "voirPlusTaches": "(toutes les tâches)",
         "voirPlusIndicateurs": "(tous les indicateurs)",
-        "sm1": "Ventes payées (SM-1)",
+        "sm1": "Ventes encaissées",
         "evenementsPass": "Événements et Pass vendus",
         "evenements": "Événements à venir : <nb>{nombre}</nb>",
         "pass7": "Pass vendus (7 jours) : <nb>{nombre}</nb>",
@@ -2815,14 +2815,6 @@
       "accordWhatsapp": "Accord reçu par WhatsApp le {date}",
       "captureJointe": "Capture de l'accord jointe (stockage privé)",
       "retraitDemande": "Retrait demandé par le client",
-      "aValider": {
-        "titre": "À valider (<nb>{nombre}</nb>)",
-        "vide": "Aucune photo à valider."
-      },
-      "publiees": {
-        "titre": "Publiées (<nb>{nombre}</nb>)",
-        "vide": "Aucune photo publiée."
-      },
       "actions": {
         "valider": "Valider et publier",
         "refuser": "Refuser",
@@ -2870,12 +2862,11 @@
         "majeur": "La personne m'a confirmé avoir 18 ans ou plus",
         "capture": "Capture de l'accord WhatsApp (facultatif)",
         "captureAide": "Rangée dans un stockage privé, jamais publiée.",
+        "choisirPhoto": "Choisir une photo",
+        "photoChoisie": "Photo choisie : {nom}",
+        "aucunePhoto": "Aucune photo choisie",
         "deposer": "Déposer la photo",
         "succes": "Photo déposée : elle est dans la liste « À valider »."
-      },
-      "retraits": {
-        "titre": "Retraits demandés (<nb>{nombre}</nb>)",
-        "vide": "Aucun retrait demandé."
       },
       "confirmation": {
         "refuser": "Refuser cette photo ? Elle ne sera jamais publiée et son original sera effacé.",
@@ -2891,10 +2882,6 @@
         "kit": "Réalisation : kit {kit}",
         "preuve": "Preuve d'achat : commande {commande}, payée le {date}",
         "rang": "Réalisation validée n° {rang}"
-      },
-      "realisations": {
-        "titre": "Réalisations à valider (<nb>{nombre}</nb>)",
-        "vide": "Aucune Réalisation à valider."
       },
       "passOffert": {
         "titre": "Pass offert (opération « 10 Pass gratuits »)",
@@ -2930,7 +2917,44 @@
           "libelle": "Texte alternatif en anglais",
           "aide": "La même description, en anglais."
         }
-      }
+      },
+      "deposerPhoto": "Déposer une photo",
+      "chiffres": {
+        "libelle": "Photos de la galerie",
+        "aValider": "À valider",
+        "realisations": "Réalisations à valider",
+        "retraits": "Retraits demandés",
+        "publiees": "Publiées"
+      },
+      "vues": {
+        "libelle": "Filtrer les photos",
+        "a-traiter": "À traiter",
+        "a-valider": "À valider",
+        "realisations": "Réalisations",
+        "retraits": "Retraits demandés",
+        "publiees": "Publiées"
+      },
+      "liste": "Photos",
+      "nombre": "<nb>{nombre}</nb> {nombre, plural, one {photo} other {photos}}",
+      "etiquette": {
+        "aValider": "À valider",
+        "realisation": "Réalisation",
+        "retrait": "Retrait demandé"
+      },
+      "vide": {
+        "a-traiter": "Rien à traiter : aucune photo à valider, aucune Réalisation, aucun retrait demandé.",
+        "a-valider": "Aucune photo à valider.",
+        "realisations": "Aucune Réalisation à valider.",
+        "retraits": "Aucun retrait demandé.",
+        "publiees": "Aucune photo publiée."
+      },
+      "passOffertPanneau": {
+        "titre": "Pass offerts",
+        "intro": "Réalisations validées : attribue un Pass offert à leur auteur.",
+        "vide": "Aucune Réalisation validée pour l'instant.",
+        "photo": "Réalisation n° {rang} : kit {kit}"
+      },
+      "apercuAbsent": "Aperçu indisponible"
     },
     "ui": {
       "precedente": "Page précédente",

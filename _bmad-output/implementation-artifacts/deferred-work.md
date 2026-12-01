@@ -629,3 +629,18 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
   summary: Avec « réduire les animations », la règle de `src/app/globals.css` (`transition-duration: 0.01ms !important` sur tous les éléments) transforme TOUT changement de style en transition (propriété « all » par défaut) : une valeur calculée ne change qu'à l'image suivante, ce qui fausse toute mesure faite juste après un changement de style.
   evidence: trouvé en C1 (2026-12-01) : le chiffre des cartes de l'admin était mesuré à son ancienne taille (37 px au lieu de 26 px) ; corrigé localement par `transition-none` sur ChiffreAjuste, e2e en mouvement réduit. Piste globale (à décider) : `transition: none !important` ou ne viser que les éléments qui ont une transition.
+
+- source_spec: none
+  summary: C2-b : passer la page Prestataires (/admin/prestataires) au modèle B de la maquette (tableau comme Commandes et Codes promo), sans rien retirer de l'existant (activation, ordre de priorité, couverture pays-opérateur, règle de la carte).
+  evidence: découpé de C2 (audit de style de l'admin) à la demande de Jonathan le 2026-12-01 : une spec par page ; C2-a Galerie d'abord.
+
+- source_spec: none
+  summary: C2-c : passer la page Réglages (/admin/reglages) au style de la maquette (panneaux + formulaires D), en supprimant les répétitions (titre de carte et libellé de champ identiques, « Valeur actuelle » en double du champ), sans retirer de réglage.
+  evidence: découpé de C2 (audit de style de l'admin) à la demande de Jonathan le 2026-12-01 : une spec par page ; après C2-b.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c2a-galerie-et-libelle-sm1.md`
+  summary: Le panneau « Pass offerts » de la Galerie liste toutes les Réalisations validées, chacune avec son formulaire, sans limite ni pagination.
+  evidence: filtre `eligibles` de GalerieSelonDroit.tsx ; déjà vrai avant C2-a (bloc sur chaque carte publiée, liste non paginée).
+- source_spec: `_bmad-output/implementation-artifacts/spec-c2a-galerie-et-libelle-sm1.md`
+  summary: La Galerie de l'admin lit toutes les photos et signe tous les aperçus à chaque affichage ; la pagination de 20 ne découpe qu'après la lecture.
+  evidence: lirePhotosAdmin (story 8.2) inchangé ; C2-a interdit toute nouvelle lecture. Coût qui grandit avec la galerie.

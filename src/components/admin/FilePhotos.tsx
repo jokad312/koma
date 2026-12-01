@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, type ReactNode } from "react";
+import { ImageIcon } from "lucide-react";
+import { useRef, useState } from "react";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -9,17 +10,20 @@ import type { Locale } from "@/i18n/routing";
 import { formaterDateBoutique } from "@/lib/dates";
 import { refuserPhotoAction, retirerPhotoAdminAction, validerPhotoAction } from "@/modules/communaute/admin-actions";
 import type { PhotoAdmin } from "@/modules/communaute/admin-types";
-import type { OptionsPassOffert } from "@/modules/communaute/pass-offert";
-import { AttributionPassOffert } from "./AttributionPassOffert";
+import { fileDe, type FileGalerie, type VueGalerie } from "@/modules/communaute/liste-galerie";
 import { ChampTexte } from "./ChampTexte";
-import { nb } from "@/components/ui/Nombre";
+import { Pastille } from "./ui/Pastille";
 
 type Action = "valider" | "refuser" | "retirer";
 
-// File de la page « Galerie » (story 8.2) : photos à valider, retraits demandés, puis photos publiées. « Refuser » et « Retirer » sont
-// irréversibles : une confirmation est demandée. Chaque décision n'est annoncée qu'après la réponse réelle du serveur (règle 13), dans une
-// zone d'état hors de la liste (la carte peut disparaître quand la liste est relue).
-export function FilePhotos({ photos, passOffert = null }: { photos: PhotoAdmin[]; passOffert?: OptionsPassOffert | null }) {
+// Actions de chaque file (story 8.2, inchangées) : une photo en attente se valide ou se refuse, une photo publiée se retire.
+const ACTIONS: Record<FileGalerie, Action[]> = { "a-valider": ["valider", "refuser"], realisations: ["valider", "refuser"], retraits: ["retirer"], publiees: ["retirer"] };
+const ETIQUETTES: Partial<Record<FileGalerie, "aValider" | "realisation" | "retrait">> = { "a-valider": "aValider", realisations: "realisation", retraits: "retrait" };
+
+// Photos de la vue choisie sur la page « Galerie » (story 8.2 ; C2-a : grille de cartes, photo en haut, informations et boutons dessous). Dans la vue
+// « À traiter », chaque carte porte l'étiquette de sa file. « Refuser » et « Retirer » sont irréversibles : une confirmation est demandée. Chaque décision
+// n'est annoncée qu'après la réponse réelle du serveur (règle 13), dans une zone d'état hors de la liste (la carte peut disparaître quand la liste est relue).
+export function FilePhotos({ photos, vue }: { photos: PhotoAdmin[]; vue: VueGalerie }) {
   const t = useTranslations("Admin.galerie");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -78,23 +82,34 @@ export function FilePhotos({ photos, passOffert = null }: { photos: PhotoAdmin[]
     }
   }
 
-  const aValider = photos.filter((p) => p.statut === "en_attente" && !p.realisation);
-  const realisations = photos.filter((p) => p.statut === "en_attente" && p.realisation);
-  const retraits = photos.filter((p) => p.statut === "publiee" && p.retraitDemande);
-  const publiees = photos.filter((p) => p.statut === "publiee" && !p.retraitDemande);
   const occupe = enCours !== null;
 
-  const carte = (p: PhotoAdmin, actions: Action[]) => {
+  const carte = (p: PhotoAdmin) => {
+    const file = fileDe(p);
+    const actions = ACTIONS[file];
+    const etiquette = vue === "a-traiter" ? ETIQUETTES[file] : undefined;
     const date = formaterDateBoutique(p.creeLe, locale) ?? "";
     const confirmation = aConfirmer?.id === p.id ? aConfirmer.action : null;
     return (
-      <li key={p.id} className="flex flex-wrap items-start gap-4 rounded-[16px] bg-admin-entete p-4 text-text-primary">
+      <li key={p.id} data-carte-photo="" className="flex min-w-0 flex-col gap-4 rounded-2xl bg-admin-grille p-4 text-text-primary">
         {p.apercu ? (
           // Aperçu signé de courte durée (photo en attente) ou adresse publique : pas d'optimisation d'image.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.apercu} alt={t("alt", { date })} width={128} height={128} className="size-32 rounded-md object-cover" />
+          <img src={p.apercu} alt={t("alt", { date })} width={400} height={300} loading="lazy" className="aspect-[4/3] w-full rounded-2xl bg-admin-champ object-cover" />
+        ) : (
+          <div className="grid aspect-[4/3] w-full place-items-center rounded-2xl bg-admin-champ text-text-secondary">
+            <span className="flex flex-col items-center gap-1">
+              <ImageIcon aria-hidden="true" className="size-16" strokeWidth={1.5} />
+              <span className="t-small">{t("apercuAbsent")}</span>
+            </span>
+          </div>
+        )}
+        {etiquette ? (
+          <div>
+            <Pastille>{t(`etiquette.${etiquette}`)}</Pastille>
+          </div>
         ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1 [overflow-wrap:anywhere]">
           <p className="t-label text-text-primary">{p.source === "whatsapp" ? t("source.whatsapp") : t("source.compte")}</p>
           <p className="t-small text-text-secondary">{t("recueLe", { date })}</p>
           <p className="t-small text-text-secondary">{p.nomAffiche ? t("pseudo", { nom: p.nomAffiche }) : t("sansPseudo")}</p>
@@ -110,7 +125,6 @@ export function FilePhotos({ photos, passOffert = null }: { photos: PhotoAdmin[]
               {p.realisation.rang ? <p className="t-small text-text-secondary">{t("realisation.rang", { rang: p.realisation.rang })}</p> : null}
             </>
           ) : null}
-          {passOffert && p.statut === "publiee" && p.realisation?.rang ? <AttributionPassOffert photoId={p.id} options={passOffert} /> : null}
           {p.retraitDemande ? <p className="t-label text-text-primary">{t("retraitDemande")}</p> : null}
           {actions.includes("valider") ? (
             <div className="mt-2 flex flex-col gap-3">
@@ -141,7 +155,7 @@ export function FilePhotos({ photos, passOffert = null }: { photos: PhotoAdmin[]
               </div>
             </div>
           ) : (
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2 border-t-2 border-text-primary pt-3">
               {actions.map((a) => (
                 <Bouton
                   key={a}
@@ -161,24 +175,18 @@ export function FilePhotos({ photos, passOffert = null }: { photos: PhotoAdmin[]
     );
   };
 
-  const section = (id: string, titre: ReactNode, vide: string, liste: PhotoAdmin[], actions: Action[]) => (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-[22px] border border-admin-contour bg-admin-panneau p-5 text-text-primary">
-      <h2 id={id} className="t-label text-[18px] leading-6 uppercase">
-        {titre}
-      </h2>
-      {liste.length === 0 ? <p className="t-body text-text-secondary">{vide}</p> : <ul className="flex flex-col gap-3">{liste.map((p) => carte(p, actions))}</ul>}
-    </section>
-  );
-
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <div role="status" aria-live="polite">
         {retour ? <MessageEtat type={retour.type}>{retour.texte}</MessageEtat> : null}
       </div>
-      {section("galerie-a-valider", t.rich("aValider.titre", { nombre: aValider.length, nb }), t("aValider.vide"), aValider, ["valider", "refuser"])}
-      {section("galerie-realisations", t.rich("realisations.titre", { nombre: realisations.length, nb }), t("realisations.vide"), realisations, ["valider", "refuser"])}
-      {section("galerie-retraits", t.rich("retraits.titre", { nombre: retraits.length, nb }), t("retraits.vide"), retraits, ["retirer"])}
-      {section("galerie-publiees", t.rich("publiees.titre", { nombre: publiees.length, nb }), t("publiees.vide"), publiees, ["retirer"])}
+      {photos.length === 0 ? (
+        <p className="t-body text-text-secondary">{t(`vide.${vue}`)}</p>
+      ) : (
+        <ul aria-label={t("liste")} className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {photos.map((p) => carte(p))}
+        </ul>
+      )}
     </div>
   );
 }

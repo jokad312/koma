@@ -4,7 +4,9 @@ export default defineConfig({
   testDir: "tests/e2e",
   // En CI, un seul worker : les tests de connexion partagent la même base Auth locale et la même adresse IP.
   workers: process.env.CI ? 1 : undefined,
-  use: { baseURL: "http://localhost:3100" },
+  // Locale et fuseau de Jonathan (Goma) : dates affichées comme chez lui (01/12/2026), quel que soit le poste ou la CI.
+  // --lang : le champ date natif suit la langue de lancement de Chromium.
+  use: { baseURL: "http://localhost:3100", locale: "fr-FR", timezoneId: "Africa/Lubumbashi", launchOptions: { args: ["--lang=fr-FR"] } },
   projects: [{ name: "mobile", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } }],
   webServer: {
     command: "npm run dev -- --port 3100",

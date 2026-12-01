@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -9,12 +9,16 @@ import { lireEnvPublique } from "@/lib/env";
 import { demarrerEnvoiTus } from "@/lib/supabase/envoi-tus";
 import { demanderEnvoiDepotAction, deposerPhotoWhatsappAction } from "@/modules/communaute/admin-actions";
 import { FORMATS_PHOTO_CLIENT, PHOTO_CLIENT_TAILLE_MAX } from "@/modules/communaute/types";
+import { CLASSES_PANNEAU, CLASSES_TITRE_PANNEAU } from "./ui/Panneau";
+import { useDansFenetre, useEnregistrementFenetre } from "./ui/FenetreFormulaire";
 
 const CHAMP = "t-body min-h-touch w-full rounded-md border border-border-field bg-surface px-4 py-3 text-text-primary";
 
 // Dépôt d'une photo reçue par WhatsApp (story 8.2) : Compte du client par son email s'il en a un, sinon pseudo et ville acceptés ;
 // « Accord reçu par WhatsApp le [date] » et « 18 ans ou plus » obligatoires ; capture de l'accord facultative (stockage privé).
 // La photo rejoint la file « À valider ». Le succès n'est affiché qu'après la réponse réelle du serveur.
+// C2-a : ouvert dans la fenêtre « + DÉPOSER UNE PHOTO » ; la fenêtre porte alors le titre (pas de panneau ni de titre en double) et ne se ferme pas
+// pendant l'envoi ; un dépôt réussi libère la saisie (fermeture sans « Quitter sans enregistrer ? »).
 export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: string; ilYaUnAn: string }) {
   const t = useTranslations("Admin.galerie.depot");
   const te = useTranslations("Admin.galerie.erreurs");
@@ -31,8 +35,12 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
   const [accordLe, setAccordLe] = useState(aujourdhui);
   const [majeur, setMajeur] = useState(false);
   const [enCours, setEnCours] = useState(false);
+  const [nomPhoto, setNomPhoto] = useState<string | null>(null);
+  const [nomCapture, setNomCapture] = useState<string | null>(null);
   const [etat, setEtat] = useState<{ type: "succes" | "erreur"; texte: string } | null>(null);
   const enVol = useRef(false);
+  const dansFenetre = useDansFenetre();
+  const { enregistre, source } = useEnregistrementFenetre(enCours);
 
   const erreur = (code: string) => setEtat({ type: "erreur", texte: te.has(code) ? te(code) : te("generique") });
 
@@ -85,6 +93,7 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
       const r = await deposerPhotoWhatsappAction({ objetPhoto, objetCapture, email, afficherNom, nom, afficherVille, ville, accordLe, accordRecu, majeur });
       if (!r.ok) return erreur(r.erreur);
       setEtat({ type: "succes", texte: t("succes") });
+      enregistre();
       // Formulaire remis entièrement à zéro : rien de la personne précédente (date, choix d'affichage) n'est réutilisé.
       setEmail("");
       setAfficherNom(false);
@@ -96,6 +105,8 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
       setMajeur(false);
       if (refPhoto.current) refPhoto.current.value = "";
       if (refCapture.current) refCapture.current.value = "";
+      setNomPhoto(null);
+      setNomCapture(null);
       router.refresh();
     } catch {
       erreur("generique");
@@ -106,15 +117,15 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
   }
 
   return (
-    <form onSubmit={surEnvoi} noValidate className="flex flex-col gap-4 rounded-[22px] border border-admin-contour bg-admin-panneau p-5 text-text-primary">
-      <h2 className="t-label text-[18px] leading-6 uppercase">{t("titre")}</h2>
+    <form {...source} onSubmit={surEnvoi} noValidate className={`flex flex-col gap-4 text-text-primary ${dansFenetre ? "" : CLASSES_PANNEAU}`}>
+      {dansFenetre ? null : <h2 className={CLASSES_TITRE_PANNEAU}>{t("titre")}</h2>}
       <p className="t-small text-text-secondary">{t("intro")}</p>
 
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-photo`} className="t-label text-text-primary">
           {t("photo")}
         </label>
-        <input ref={refPhoto} id={`${id}-photo`} type="file" accept="image/jpeg,image/png,image/webp" disabled={enCours} className={CHAMP} aria-describedby={`${id}-formats`} />
+        <ChampFichier refChamp={refPhoto} id={`${id}-photo`} aide={`${id}-formats`} nom={nomPhoto} surChoix={setNomPhoto} desactive={enCours} />
         <p id={`${id}-formats`} className="t-small text-text-secondary">
           {t("formats")}
         </p>
@@ -178,7 +189,7 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
         <label htmlFor={`${id}-capture`} className="t-label text-text-primary">
           {t("capture")}
         </label>
-        <input ref={refCapture} id={`${id}-capture`} type="file" accept="image/jpeg,image/png,image/webp" disabled={enCours} className={CHAMP} aria-describedby={`${id}-capture-aide`} />
+        <ChampFichier refChamp={refCapture} id={`${id}-capture`} aide={`${id}-capture-aide`} nom={nomCapture} surChoix={setNomCapture} desactive={enCours} />
         <p id={`${id}-capture-aide`} className="t-small text-text-secondary">
           {t("captureAide")}
         </p>
@@ -191,5 +202,51 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
       </div>
       <div role="status">{etat ? <MessageEtat type={etat.type}>{etat.texte}</MessageEtat> : null}</div>
     </form>
+  );
+}
+
+// Champ fichier en français (C2-a, retour du 2026-12-01) : l'affichage natif (« Choose File / No file chosen ») dépend de la langue du navigateur.
+// Le libellé est le bouton visible « Choisir une photo » ; le champ natif, masqué visuellement, reste atteignable au clavier (focus montré sur la
+// pastille, Entrée ou Espace ouvrent le sélecteur) ; le nom du fichier choisi est affiché et annoncé avec le champ.
+function ChampFichier({
+  refChamp,
+  id,
+  aide,
+  nom,
+  surChoix,
+  desactive,
+}: {
+  refChamp: RefObject<HTMLInputElement | null>;
+  id: string;
+  aide: string;
+  nom: string | null;
+  surChoix: (nom: string | null) => void;
+  desactive: boolean;
+}) {
+  const t = useTranslations("Admin.galerie.depot");
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="relative rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary has-[:disabled]:opacity-60">
+        <label
+          htmlFor={id}
+          className="t-button inline-flex min-h-touch cursor-pointer items-center justify-center rounded-full bg-admin-filtre px-5 py-3 uppercase text-admin-sur-filtre"
+        >
+          {t("choisirPhoto")}
+        </label>
+        <input
+          ref={refChamp}
+          id={id}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={desactive}
+          onChange={(e) => surChoix(e.target.files?.[0]?.name ?? null)}
+          aria-describedby={`${aide} ${id}-nom`}
+          className="sr-only"
+        />
+      </div>
+      <p id={`${id}-nom`} className="t-small min-w-0 break-all text-text-secondary">
+        {nom ? t("photoChoisie", { nom }) : t("aucunePhoto")}
+      </p>
+    </div>
   );
 }

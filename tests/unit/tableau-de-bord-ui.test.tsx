@@ -159,10 +159,11 @@ describe("À faire et Indicateurs de la maquette (Q12, Q13, décisions 2 et 3)",
     expect(lien.getAttribute("href")).toBe("/admin/taches");
   });
 
-  it("Indicateurs : Ventes payées (SM-1) sur 7 et 30 jours, Événements et Pass vendus, « Voir plus » vers la liste complète", async () => {
+  it("Indicateurs : Ventes encaissées (SM-1, C2-a : sans code SM au tableau de bord) sur 7 et 30 jours, Événements et Pass vendus, « Voir plus » vers la liste complète", async () => {
     rendre(await ApercuIndicateurs({ donnees: donnees(), maintenant: TEST_MAINTENANT }));
     const section = screen.getByRole("region", { name: "Indicateurs" });
-    expect(within(section).getByRole("heading", { name: "Ventes payées (SM-1)" })).toBeTruthy();
+    expect(within(section).getByRole("heading", { name: "Ventes encaissées" })).toBeTruthy();
+    expect(section.textContent).not.toMatch(/SM-/);
     expect(section.textContent).toMatch(/7 jours65,00/);
     expect(within(section).getByText(texteComplet("Événements à venir : 2"))).toBeTruthy();
     expect(within(section).getByText(texteComplet("Pass vendus (7 jours) : 1"))).toBeTruthy();

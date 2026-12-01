@@ -82,9 +82,12 @@ export function FenetreFormulaire({
   retour,
   idFormulaire,
   enregistrementEnCours = false,
+  titreLarge = false,
   children,
 }: {
   titre: string;
+  // Titre long (ex. « Déposer une photo reçue par WhatsApp ») : il prend toute la largeur libre de l'en-tête au lieu de 12 caractères.
+  titreLarge?: boolean;
   retour: string;
   // Absent (formulaire non rendu, par exemple après une lecture impossible) : pas de bouton « Enregistrer » dans l'en-tête.
   idFormulaire?: string;
@@ -177,7 +180,7 @@ export function FenetreFormulaire({
         className="relative flex max-h-full w-full max-w-[670px] flex-col bg-admin-fenetre text-text-primary shadow-lg md:rounded-[20px]"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 px-4 pt-4 md:px-5 md:pt-5">
-          <h1 id={idTitre} className="t-h3 max-w-[12ch] pt-1 uppercase">
+          <h1 id={idTitre} className={`t-h3 pt-1 uppercase ${titreLarge ? "min-w-0 flex-1" : "max-w-[12ch]"}`}>
             {titre}
           </h1>
           <div className="flex shrink-0 items-center gap-2">
