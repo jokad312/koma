@@ -190,8 +190,15 @@ describe("page Réglages (C2-c)", () => {
     const lien = document.createElement("a");
     lien.href = "/fr/admin";
     document.body.appendChild(lien);
-    const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-    lien.dispatchEvent(e);
+    const cliquer = () => {
+      const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      lien.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé, puis vérifier qu'aucune confirmation n'est demandée.
+    await vi.waitFor(() => expect(cliquer()).toBe(false));
+    confirmer.mockClear();
+    expect(cliquer()).toBe(false);
     lien.remove();
     expect(confirmer).not.toHaveBeenCalled();
   });

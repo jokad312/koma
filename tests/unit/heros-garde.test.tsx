@@ -87,6 +87,8 @@ describe("héros sous le garde de la page Réglages", () => {
     expect(confirmer).toHaveBeenCalledWith("TEST_ quitter ?");
     await user.click(screen.getByRole("button", { name: "Enregistrer la vedette" }));
     expect(await screen.findByText("Cosplay vedette enregistré.")).toBeTruthy();
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé.
+    await vi.waitFor(() => expect(quitter()).toBe(false));
     confirmer.mockClear();
     expect(quitter()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
@@ -101,6 +103,8 @@ describe("héros sous le garde de la page Réglages", () => {
     expect(quitter()).toBe(true);
     await user.click(screen.getByRole("button", { name: "Corriger le texte alternatif" }));
     expect(await screen.findByText("Texte alternatif enregistré.")).toBeTruthy();
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé.
+    await vi.waitFor(() => expect(quitter()).toBe(false));
     confirmer.mockClear();
     expect(quitter()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
@@ -135,6 +139,8 @@ describe("héros sous le garde de la page Réglages", () => {
     await user.click(screen.getByRole("button", { name: "Remplacer la photo" }));
     await vi.waitFor(() => expect(faux.finaliserRepli).toHaveBeenCalled());
     await vi.waitFor(() => expect(faux.refresh).toHaveBeenCalled());
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé, puis vérifier qu'aucune confirmation n'est demandée.
+    await vi.waitFor(() => expect(quitter()).toBe(false));
     confirmer.mockClear();
     expect(quitter()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
@@ -152,6 +158,8 @@ describe("héros sous le garde de la page Réglages", () => {
     expect(quitter()).toBe(true);
     await user.click(screen.getByRole("button", { name: "Envoyer la vidéo" }));
     expect(await screen.findByText("Vidéo envoyée. L'encodage peut prendre quelques minutes.")).toBeTruthy();
+    // Même attente : le garde se désarme au rendu suivant.
+    await vi.waitFor(() => expect(quitter()).toBe(false));
     confirmer.mockClear();
     expect(quitter()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();

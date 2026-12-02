@@ -183,6 +183,8 @@ describe("EditeurTranchesPrix sous le garde de la page", () => {
 
     // Retour à la liste enregistrée : plus de confirmation.
     await user.type(screen.getByRole("textbox", { name: "Tranche 1 : libellé" }), "{Backspace}");
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé.
+    await vi.waitFor(() => expect(clic().defaultPrevented).toBe(false));
     confirmer.mockClear();
     expect(clic().defaultPrevented).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
@@ -196,9 +198,15 @@ describe("EditeurTranchesPrix sous le garde de la page", () => {
     await user.type(screen.getByRole("textbox", { name: "Tranche 1 : libellé" }), "X");
     await user.click(screen.getByRole("button", { name: "Enregistrer les tranches" }));
     expect(await screen.findByText("Tranches enregistrées.")).toBeTruthy();
-    const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-    screen.getByRole("link", { name: "TEST_ lien" }).dispatchEvent(e);
-    expect(e.defaultPrevented).toBe(false);
+    const clic = () => {
+      const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      screen.getByRole("link", { name: "TEST_ lien" }).dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé.
+    await vi.waitFor(() => expect(clic()).toBe(false));
+    confirmer.mockClear();
+    expect(clic()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
   });
 });
