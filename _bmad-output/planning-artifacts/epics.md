@@ -2755,6 +2755,8 @@ afin d'ouvrir les ventes.
 **Étant donné** l'ouverture des ventes
 **Quand** Jonathan coche la liste de vérification
 **Alors** sont faits : au moins un Agrégateur couvrant la RDC testé avec de vrais petits paiements, MaishaPay carte opérationnel, textes légaux validés et en ligne (aucun marqueur « [Texte à fournir] » : le build de production le garantit), au moins un Kit filmé et des Produits publiés (PRD §6.1)
+**Et** les réglages vides sont fixés par Jonathan dans `/admin/reglages` de la production : forfaits de livraison Goma et Bukavu, lieu de retrait gratuit à Goma, plafond de fabrication, frais d'annulation des Pass ; aucun ne montre plus « Valeur à fixer » (relevé des captures C2-c, 2026-12-02)
+**Et** la photo de repli du héros de l'accueil est remplacée par une photo de Jonathan, avec un vrai texte alternatif qui la décrit (règle 6 : aucune image d'une franchise ; relevé des captures C2-c, 2026-12-02)
 **Et** les tests manuels TalkBack sur les parcours clés et le test dans le navigateur intégré d'Instagram (accueil et parcours d'achat) sont faits ; le test VoiceOver est fait par un testeur avant l'ouverture des ventes (UX-DR48)
 **Et** Lighthouse mobile sur l'accueil du domaine donne ≥ 90 en performance, accessibilité et SEO (NFR-2)
 **Et** les tâches serveur de purge sont planifiées sur le domaine (`purger-galerie-attente`, `purger-candidatures-stand`, `galerie-evenement`) : sans elles, les photos et liens Instagram des candidatures Stand ne sont jamais effacés et la mention « supprimés 90 jours après l'événement » serait fausse
