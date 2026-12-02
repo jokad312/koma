@@ -44,6 +44,9 @@ const ARTICLES: ArticleListe[] = [
 
 const carte = (titre: string) => screen.getByRole("heading", { level: 2, name: titre }).closest("li") as HTMLElement;
 const compteur = () => screen.getAllByRole("status")[1];
+// Le focus sur le compteur est posé par un effet React, lancé par le Scheduler après le rendu de l'annonce : sur une machine lente,
+// il peut passer après le retour du waitFor qui attend l'annonce. On attend donc le focus lui-même (même assertion, sans délai supposé).
+const focusSurLeCompteur = () => waitFor(() => expect(document.activeElement).toBe(compteur()));
 
 describe("ListeArticles (9.16 g)", () => {
   it("ÉCRIRE UN ARTICLE, compteur annoncé, 4 filtres aria-pressed, grille de 1 colonne puis 2 ; archivés hors de « Tous »", () => {
@@ -118,7 +121,7 @@ describe("ListeArticles (9.16 g)", () => {
     await waitFor(() => expect(faux.archiverArticleAction).toHaveBeenCalledWith({ id: "TEST_p" }));
     await waitFor(() => expect(screen.getByText("Article archivé.")).toBeTruthy());
     expect(faux.refresh).toHaveBeenCalled();
-    expect(document.activeElement).toBe(compteur());
+    await focusSurLeCompteur();
   });
 
   it("dépublier et restaurer sans confirmation ; refus de publication : message et lien pour compléter", async () => {
@@ -174,7 +177,7 @@ describe("ListeArticles (9.16 g)", () => {
     await waitFor(() => expect(annonce().textContent).toBe(""));
     resoudre({ statut: "succes" });
     await waitFor(() => expect(annonce().textContent).toBe("Article archivé."));
-    expect(document.activeElement).toBe(compteur());
+    await focusSurLeCompteur();
   });
 
   it("aucun article : état vide et bouton de rédaction", () => {

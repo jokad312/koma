@@ -644,3 +644,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-c2c-reglages.md`
   summary: Réglages : Précédent / Suivant du navigateur quittent la page sans confirmation malgré une saisie non enregistrée.
   evidence: revue C2-c du 2026-12-02 ; navigation côté client de Next.js (popstate) sans beforeunload ; garder exigerait une entrée factice dans l'historique, jugée fragile. Décision de Jonathan : limite acceptée pour C2-c.
+- source_spec: `_bmad-output/implementation-artifacts/spec-test-blog-admin-liste-stable.md`
+  summary: Dans blog-admin-liste.test.tsx, l'assertion « focus pas sur le compteur après Dépublier » est lue avant que les effets React aient forcément tourné.
+  evidence: Elle passe à vide sur une machine lente (même mécanisme que l'échec CI de fa6a0f4) ; elle n'échoue jamais, mais ne détecte alors pas une régression.
+- source_spec: `_bmad-output/implementation-artifacts/spec-test-blog-admin-liste-stable.md`
+  summary: tests/unit/catalogue-ui.test.tsx:291 et tests/unit/editeur-tranches.test.tsx:146 lisent le focus juste après findBy* : même course possible que blog-admin-liste.
+  evidence: Non reproduit ; à prouver avec la reproduction forcée (setImmediate retardé, performance.now avancé) notée dans la spec.
