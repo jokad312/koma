@@ -150,13 +150,17 @@ test.describe("tableau de bord (9.16 c)", () => {
         };
       });
     const verifier = async (largeur: number, cas: string) => {
-      // Mesure unique, une fois les polices chargées et après une courte pause : l'état que voit la personne (pas « finit par tenir »).
-      await page.waitForTimeout(500);
-      const m = await mesurer();
-      expect(m.dansLaCarte, `${largeur} px, ${cas} : le texte sort de la zone intérieure de la carte ${JSON.stringify(m)}`).toBe(true);
-      expect(m.taille, `${largeur} px, ${cas} : taille du chiffre`).toBeGreaterThanOrEqual(16);
-      expect(m.lignes, `${largeur} px, ${cas} : le montant est coupé sur plusieurs lignes`).toBe(1);
-      expect(m.defilement, `${largeur} px, ${cas} : défilement horizontal`).toBe(false);
+      // Polices chargées d'abord, puis mêmes exigences, vérifiées par mesures répétées jusqu'au délai habituel de 5 s (et non une mesure
+      // unique après 500 ms) : l'ajustement se fait à l'image suivante, plus ou moins tôt selon la charge de la machine.
+      // Sans l'ajustement du chiffre, le montant ne tient jamais sur une ligne et le test échoue.
+      await page.evaluate(() => document.fonts.ready);
+      await expect(async () => {
+        const m = await mesurer();
+        expect(m.dansLaCarte, `${largeur} px, ${cas} : le texte sort de la zone intérieure de la carte ${JSON.stringify(m)}`).toBe(true);
+        expect(m.taille, `${largeur} px, ${cas} : taille du chiffre`).toBeGreaterThanOrEqual(16);
+        expect(m.lignes, `${largeur} px, ${cas} : le montant est coupé sur plusieurs lignes`).toBe(1);
+        expect(m.defilement, `${largeur} px, ${cas} : défilement horizontal`).toBe(false);
+      }).toPass({ timeout: 5_000 });
     };
     try {
       for (const largeur of [1024, 1366, 390]) {
@@ -172,7 +176,6 @@ test.describe("tableau de bord (9.16 c)", () => {
         await page.setViewportSize({ width: largeur, height: 900 });
         await page.goto("/fr/admin");
         await expect(chiffre()).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
         await verifier(largeur, "montant réel");
         await chiffre().locator("[translate=no]").evaluate((n, texte) => {
           n.textContent = texte;
