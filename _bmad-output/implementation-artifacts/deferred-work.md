@@ -543,14 +543,6 @@
   summary: Les e2e ne détectent pas un débordement horizontal à 320 px : sur `main` (017b58b), l'en-tête dépassait de 5 px à 320 px sur toutes les pages publiques, et `tests/e2e/police.spec.ts` (contrôle `scrollWidth <= innerWidth` à 320 px) passait.
   evidence: Constaté le 2026-11-16 avec Chromium sans émulation mobile (325 px pour 320). Cause probable : le projet Playwright émule un Pixel 5 (`isMobile`), où la fenêtre s'élargit au contenu, si bien que `innerWidth` suit `scrollWidth`. Corrigé côté site en 9.16 a (logo et bouton Menu resserrés sous 360 px) ; reste à rendre le contrôle fiable (contexte sans `isMobile`, ou comparaison avec `document.documentElement.clientWidth` / largeur demandée).
 
-- source_spec: none (mise à jour de sécurité Next.js 16.4.6, commit f2a986c)
-  summary: À STABILISER (pas de simple relance) — 3 e2e du projet mobile dépassent leur délai de 5 s quand toute la suite `npm run test:e2e` tourne, et passent seuls : `tests/e2e/accueils.spec.ts:77` (clic de l'accueil vers la connexion à 1440 px, `toHaveURL(/\/fr\/connexion$/)` reste sur `/fr`), `tests/e2e/accueils.spec.ts:136` (connexion admin sans retour vers /fr/admin, navigation « Administration » non attachée), `tests/e2e/familles-vetement-autre.spec.ts:212` (fiche du Vêtement, `main` sans le titre du polo).
-  evidence: Suite complète locale du 2026-11-16 sur next 16.4.6 : 226 réussis, 3 échoués (mobile) ; relance de ces deux fichiers seuls en mobile : 15/15. Serveur de dev sous charge (premières compilations à la demande). Pistes : attendre un état de la page plutôt qu'un délai fixe, préchauffer les routes, ou lancer ces fichiers en série.
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-9-16-b-cadre-admin-et-composants.md`
-  summary: e2e instable (même famille que les 3 e2e mobiles ci-dessus) — `tests/e2e/catalogue.spec.ts:33` (/fr/cosplays, projet mobile, « un seul H1… aucune erreur serveur ») reçoit une erreur 500 au lieu de 200 pendant la suite complète `npm run test:e2e`, et passe seul.
-  evidence: Suite complète locale du 2026-11-17 (9.16 b) : 233 réussis, 16 ignorés, 1 échoué ; relance de `npm run test:e2e -- tests/e2e/catalogue.spec.ts` : 27/27. Page publique non touchée par la 9.16 b. Serveur de dev sous charge (compilation à la demande) ; cause de la 500 non relevée (journal du serveur à capturer à la prochaine occurrence). Mêmes pistes : attendre un état, préchauffer les routes, lancer en série.
-
 ## Deferred from: code review of spec-9-16-b-cadre-admin-et-composants (2026-11-17)
 
 - Critères de mise en page de l'admin (surtitre sur une ligne à 1024 px, aucun chevauchement ni défilement à 320 px, menu sans défilement à 1366 × 768) vérifiés seulement par `scripts/captures-admin.mjs` (à la main, hors CI). Ajouter un e2e à 320, 1024 et 1366 px dans un contexte sans `isMobile`, avec la correction du contrôle 320 px déjà notée plus haut.
@@ -644,10 +636,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-e2e-stable-prechauffage.md`
   summary: Le préchauffage ne compile pas les pages fiche (cosplays, accessoires, vetements, autres-articles, kits) ni la page d'un Article : avec `TEST_inexistant` (ou tout slug absent de la base), le proxy réécrit vers `/fr/introuvable` en 404 avant la page.
   evidence: `src/proxy.ts` (fiche ou article inconnu) et `FORME_SLUG` de `src/modules/catalogue/existence.ts` ; relevé par la revue du 2026-12-02. Suites 6 et 7 vertes malgré ce trou : décision de Jonathan de garder « TEST_inexistant uniquement ». À reprendre si un e2e de fiche redevient instable (piste : lire en lecture seule une fiche publiée existante).
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-e2e-stable-prechauffage.md`
-  summary: `tests/e2e/admin.spec.ts:124` (« 999 999,00 $US tient dans la carte Revenu total ») a échoué une fois en suite complète (1024 px, montant sur 2 lignes) pendant que des tests unitaires tournaient en parallèle sur la même machine.
-  evidence: suite 5 du 2026-12-02 (1 échec), suites 6 et 7 vertes sans autre charge. Le test mesure une seule fois 500 ms après le changement de texte (exigence voulue) ; sensible à la charge de la machine. À surveiller ; ne pas assouplir sans décision de Jonathan.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-c2b-prestataires.md`
   summary: Couverture : remplacer le champ Opérateur en texte libre par une liste des codes de l'agrégateur (ex. VODACOM_MPESA_COD, AIRTEL_COD, ORANGE_COD pour PawaPay RDC).
