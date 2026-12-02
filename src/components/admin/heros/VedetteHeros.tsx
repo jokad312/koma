@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { useSignalerModification } from "@/components/admin/GardeModifications";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -14,6 +15,9 @@ export function VedetteHeros({ cosplays, courant }: { cosplays: Array<{ id: stri
   const router = useRouter();
   const id = useId();
   const [choix, setChoix] = useState(courant ?? "");
+  // Dernier choix enregistré (au chargement, puis après un succès) : un autre choix est signalé au garde de la page (C2-c).
+  const [enregistre, setEnregistre] = useState(courant ?? "");
+  useSignalerModification(choix !== enregistre);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,6 +36,7 @@ export function VedetteHeros({ cosplays, courant }: { cosplays: Array<{ id: stri
         setErreur(t.has(`erreurs.${r.erreur}`) ? t(`erreurs.${r.erreur}`) : t("erreurs.generique"));
         return;
       }
+      setEnregistre(choix);
       setMessage(choix === "" ? t("vedette.retiree") : t("vedette.succes"));
       router.refresh();
     } catch {

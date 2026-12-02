@@ -640,3 +640,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-c2b-prestataires.md`
   summary: Couverture : remplacer le champ Opérateur en texte libre par une liste des codes de l'agrégateur (ex. VODACOM_MPESA_COD, AIRTEL_COD, ORANGE_COD pour PawaPay RDC).
   evidence: demandé par Jonathan à la validation des captures C2-b (2026-12-02) ; le champ reste en texte libre dans C2-b (actions inchangées). Les codes viennent de la documentation officielle de chaque agrégateur (règle 9).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c2c-reglages.md`
+  summary: Réglages : Précédent / Suivant du navigateur quittent la page sans confirmation malgré une saisie non enregistrée.
+  evidence: revue C2-c du 2026-12-02 ; navigation côté client de Next.js (popstate) sans beforeunload ; garder exigerait une entrée factice dans l'historique, jugée fragile. Décision de Jonathan : limite acceptée pour C2-c.

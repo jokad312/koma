@@ -6,7 +6,7 @@
 // Deux Comptes TEST_ réels sur la base de .env.local (koma-dev) : un Admin et un Assistant, créés au début et TOUS supprimés à la fin, même en cas d'échec,
 // puis comptés (0 attendu). Aucune donnée de boutique n'est créée ; aucun paiement, aucune notification ni aucun statut simulé (règle 13).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -14,6 +14,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 
+const MESSAGES_FR = JSON.parse(readFileSync("messages/fr.json", "utf8"));
 const RACINE = process.env.CAPTURES_SORTIE ?? "docs/captures-admin/9-16-b";
 const MAQUETTES = "docs/references/maquettes-admin";
 const BASE = (process.env.CAPTURES_URL ?? "http://localhost:3200").replace(/\/+$/, "");
@@ -61,6 +62,13 @@ const TOUTES_LES_VUES = [
   ["prestataires-couverture", "Prestataires : fenêtre « Couverture de PawaPay »", "/fr/admin/prestataires?couverture=pawapay", null],
   ["prestataires-desactiver", "Prestataires : confirmation « Désactiver … ? »", "/fr/admin/prestataires", null, (p) => ouvrirConfirmationDesactiver(p)],
   ["reglages", "Réglages", "/fr/admin/reglages", null],
+  // C2-c : trois états d'une ligne de réglage (CAPTURES_SORTIE=docs/captures-admin/c2c,
+  // CAPTURES_VUES=reglages,reglages-erreur,reglages-non-enregistre,reglages-valeur-a-fixer). Aucune valeur enregistrée n'est changée : l'erreur vient d'une
+  // valeur refusée par le serveur (rien n'est écrit), « Non enregistré » d'une saisie jamais envoyée ; « Valeur à fixer » n'est capturée que si un
+  // réglage est déjà vide sur la base (aucun réglage n'est vidé pour la capture : sinon la vue est marquée « Non capturée »).
+  ["reglages-erreur", "Réglages : forfait de Goma refusé (« abc »)", "/fr/admin/reglages", null, (p) => reglageEnErreur(p)],
+  ["reglages-non-enregistre", "Réglages : saisie « Non enregistré »", "/fr/admin/reglages", null, (p) => reglageNonEnregistre(p)],
+  ["reglages-valeur-a-fixer", "Réglages : « Valeur à fixer »", "/fr/admin/reglages", null, (p) => reglageValeurAFixer(p)],
   // Point 2 de Jonathan (2026-11-21) : fiche d'un événement TEST_ complet et détail d'une commande TEST_ payée de deux articles (semés ci-dessous).
   ["fiche-evenement", "Fiche d'un événement TEST_", "/fr/admin/evenements/00000000-0000-4000-8916-00000000ee01", null],
   ["detail-commande", "Détail d'une commande TEST_ payée", "/fr/admin/commandes/KS-2026-916001", null],
@@ -77,6 +85,37 @@ async function ouvrirConfirmationDesactiver(page) {
   }
   await bouton.click();
   await page.getByRole("dialog").waitFor();
+}
+
+// C2-c : valeur invalide envoyée pour le forfait de Goma ; le serveur la refuse, rien n'est écrit. La ligne est centrée à l'écran.
+async function reglageEnErreur(page) {
+  const ligne = page.locator('[data-reglage="forfait_livraison_goma_cents"]');
+  await ligne.getByRole("textbox").fill("abc");
+  await ligne.getByRole("button", { name: "Enregistrer le forfait de Goma" }).click();
+  // Texte exact de l'erreur du forfait de Goma (messages/fr.json) : une autre alerte ne suffit pas.
+  await ligne.getByRole("alert").filter({ hasText: MESSAGES_FR.Admin.reglages.erreurs.forfait_goma_invalide }).waitFor();
+  await ligne.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(200);
+}
+
+// C2-c : saisie dans le nom du site, jamais envoyée (la page est fermée sans enregistrer).
+async function reglageNonEnregistre(page) {
+  const ligne = page.locator('[data-reglage="nom_site"]');
+  await ligne.getByRole("textbox").fill("TEST_ nom non enregistré");
+  await ligne.getByText("Non enregistré").waitFor();
+  await ligne.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(200);
+}
+
+// C2-c : premier réglage déjà vide sur la base. Aucun : signalé, rien n'est vidé ni simulé.
+async function reglageValeurAFixer(page) {
+  const ligne = page.locator("[data-reglage]", { hasText: "Valeur à fixer" }).first();
+  if ((await ligne.count()) === 0) {
+    console.log("reglages-valeur-a-fixer : aucun réglage vide sur la base, vue non capturée");
+    return false;
+  }
+  await ligne.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(200);
 }
 
 // Création d'un article : titre, extrait et contenu. Rien n'est envoyé.

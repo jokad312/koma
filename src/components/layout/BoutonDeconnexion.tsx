@@ -28,7 +28,8 @@ export function BoutonDeconnexion({ variante = "pastille" }: { variante?: "pasti
   }, [fermerMenu]);
 
   return (
-    <form action={action} className={variante === "menu" ? "flex flex-col gap-1" : "flex flex-col items-start gap-1"}>
+    // data-quitte-la-page : sur une page sous GardeModifications (Réglages), une saisie non enregistrée demande confirmation avant la déconnexion.
+    <form action={action} data-quitte-la-page="" className={variante === "menu" ? "flex flex-col gap-1" : "flex flex-col items-start gap-1"}>
       <input type="hidden" name="langue" value={langue} />
       <button
         type="submit"

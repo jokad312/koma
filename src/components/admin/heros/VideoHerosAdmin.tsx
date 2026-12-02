@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { nb } from "@/components/ui/Nombre";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useSignalerModification } from "@/components/admin/GardeModifications";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -37,6 +38,9 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
   const [message, setMessage] = useState<string | null>(null);
   // Incrémenté par « Vérifier maintenant » : relance la vérification automatique même si l'état n'a pas changé.
   const [relance, setRelance] = useState(0);
+  // C2-c : un fichier choisi mais pas encore envoyé est signalé au garde de la page.
+  const [fichierChoisi, setFichierChoisi] = useState(false);
+  useSignalerModification(fichierChoisi);
   const envoi = useRef<EnvoiTus | null>(null);
   const idVideoEnCours = useRef<string | null>(null);
   const annule = useRef(false);
@@ -146,6 +150,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
         return;
       }
       setMessage(t("video.envoyee"));
+      setFichierChoisi(false);
       if (refFichier.current) refFichier.current.value = "";
       essais.current = 0;
       setEncodage(null);
@@ -248,6 +253,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
           name="video"
           type="file"
           accept="video/mp4,video/quicktime,video/webm"
+          onChange={(e) => setFichierChoisi((e.target.files?.length ?? 0) > 0)}
           disabled={occupe}
           aria-describedby={`${idFichier}-aide`}
           className={CLASSE_CHAMP}

@@ -994,30 +994,40 @@
     "reglages": {
       "titre": "Settings",
       "intro": "What you set here applies to the site. Every change is recorded in the log.",
-      "valeurActuelle": "Current value: {valeur}",
       "valeurAFixer": "Value to set",
       "enregistrer": "Save",
-      "enCours": "Saving…",
       "succes": "Setting saved.",
+      "nonEnregistre": "Not saved",
+      "quitterSansEnregistrer": "Some settings are not saved. Leave the page anyway? Unsaved changes will be lost.",
+      "groupes": {
+        "site": "Site",
+        "livraison": "Delivery and pickup",
+        "paiement": "Payment and passes",
+        "relances": "Reminders",
+        "catalogue": "Catalogue",
+        "accueil": "Home page"
+      },
       "nomSite": {
-        "titre": "Site name",
         "libelle": "Site name",
-        "aide": "1 to 60 characters. It appears in the header, the footer and the page titles."
+        "aide": "1 to 60 characters. It appears in the header, the footer and the page titles.",
+        "bouton": "Save the site name"
       },
       "numeroWhatsapp": {
-        "titre": "WhatsApp number",
         "libelle": "WhatsApp number",
-        "aide": "International format: the + sign then 8 to 15 digits, for example +243 970 000 000. Leave empty to clear it."
+        "aide": "International format: the + sign then 8 to 15 digits, for example +243 970 000 000. Leave empty to clear it.",
+        "bouton": "Save the WhatsApp number"
       },
       "forfaitGoma": {
-        "titre": "Delivery fee in Goma",
-        "libelle": "Delivery fee in Goma (USD)",
-        "aide": "Amount in US dollars, from 0 to 1000, two decimals at most, for example 5 or 5.50. 0 means free delivery. Leave empty to clear it."
+        "libelle": "Delivery fee in Goma",
+        "unite": "USD",
+        "aide": "Amount in US dollars, from 0 to 1000, two decimals at most, for example 5 or 5.50. 0 means free delivery. Leave empty to clear it.",
+        "bouton": "Save the Goma delivery fee"
       },
       "forfaitBukavu": {
-        "titre": "Delivery fee in Bukavu",
-        "libelle": "Delivery fee in Bukavu (USD)",
-        "aide": "Amount in US dollars, from 0 to 1000, two decimals at most, for example 8 or 8.50. 0 means free delivery. Leave empty to clear it."
+        "libelle": "Delivery fee in Bukavu",
+        "unite": "USD",
+        "aide": "Amount in US dollars, from 0 to 1000, two decimals at most, for example 8 or 8.50. 0 means free delivery. Leave empty to clear it.",
+        "bouton": "Save the Bukavu delivery fee"
       },
       "delais": {
         "titre": "Delivery times",
@@ -1026,19 +1036,20 @@
         "bukavu": "Bukavu: delivered in one day at most."
       },
       "retraitFr": {
-        "titre": "Pickup in Goma (French)",
         "libelle": "Free pickup place in Goma, in French",
-        "aide": "1 to 500 characters: the address or directions the customer will see. Leave empty to clear it."
+        "aide": "1 to 500 characters: the address or directions the customer will see. Leave empty to clear it.",
+        "bouton": "Save the pickup place"
       },
       "retraitEn": {
-        "titre": "Pickup in Goma (English)",
         "libelle": "Free pickup place in Goma, in English",
-        "aide": "1 to 500 characters: the same place, in English. Leave empty to clear it."
+        "aide": "1 to 500 characters: the same place, in English. Leave empty to clear it.",
+        "bouton": "Save the pickup place in English"
       },
       "plafond": {
-        "titre": "Production cap",
-        "libelle": "Production cap (pieces)",
-        "aide": "Whole number of pieces, from 1 to 10000, that you can make at the same time. It is never shown to customers. Leave empty to clear it."
+        "libelle": "Production cap",
+        "unite": "pieces",
+        "aide": "Whole number of pieces, from 1 to 10000, that you can make at the same time. It is never shown to customers. Leave empty to clear it.",
+        "bouton": "Save the production cap"
       },
       "erreurs": {
         "nom_invalide": "The name must be 1 to 60 characters long.",
@@ -1091,7 +1102,6 @@
         }
       },
       "heros": {
-        "titre": "Home page hero",
         "intro": "What visitors see on arrival: the featured cosplay, the making-of video and the photo that replaces it when the video cannot play. With no video and no photo, the home page shows only the tagline.",
         "bunnyAbsent": "The public Bunny library is not configured on this server (library ID, key or CDN address missing). No video can be uploaded.",
         "vedette": {
@@ -1177,29 +1187,34 @@
         }
       },
       "delaiPaiement": {
-        "titre": "Payment time limit",
-        "libelle": "Payment time limit (minutes)",
-        "aide": "Time given to the customer to pay a pending order, from 1 to 1440 minutes. After that, the order expires and the items are released. Leave empty to clear it: no order can then be created."
+        "libelle": "Payment time limit",
+        "unite": "minutes",
+        "aide": "Time given to the customer to pay a pending order, from 1 to 1440 minutes. After that, the order expires and the items are released. Leave empty to clear it: no order can then be created.",
+        "bouton": "Save the payment time limit"
       },
       "fraisAnnulationPass": {
-        "titre": "Pass cancellation fee",
-        "libelle": "Pass cancellation fee (%)",
-        "aide": "Percentage kept when a Pass is cancelled, from 0 to 100. While this setting is empty, no Pass cancellation can be accepted."
+        "libelle": "Pass cancellation fee",
+        "unite": "%",
+        "aide": "Percentage kept when a Pass is cancelled, from 0 to 100. While this setting is empty, no Pass cancellation can be accepted.",
+        "bouton": "Save the pass cancellation fee"
       },
       "delaiStand": {
-        "titre": "Stand payment delay",
-        "libelle": "Stand payment delay (hours)",
-        "aide": "Time given to an exhibitor to pay for their stand once the application is accepted, from 1 to 168 hours. After that, the spot is released. While this setting is empty, no application can be accepted."
+        "libelle": "Stand payment delay",
+        "unite": "hours",
+        "aide": "Time given to an exhibitor to pay for their stand once the application is accepted, from 1 to 168 hours. After that, the spot is released. While this setting is empty, no application can be accepted.",
+        "bouton": "Save the stand payment delay"
       },
       "relancesRythme": {
-        "titre": "Reminder rhythm",
         "libelle": "Days between two reminders",
-        "aide": "Minimum number of days between two reminders sent to the same customer after a purchase, from 1 to 30. While this setting is empty, no reminder is scheduled."
+        "unite": "days",
+        "aide": "Minimum number of days between two reminders sent to the same customer after a purchase, from 1 to 30. While this setting is empty, no reminder is scheduled.",
+        "bouton": "Save the reminder rhythm"
       },
       "sessionInactivite": {
-        "titre": "Sign-out after inactivity",
-        "libelle": "Hours of inactivity before sign-out",
-        "aide": "Time without any visit or action after which a signed-in account is signed out, from 1 to 24 hours. The cart is kept. Leave empty to go back to 4 hours."
+        "libelle": "Sign-out after inactivity",
+        "unite": "hours",
+        "aide": "Time without any visit or action after which a signed-in account is signed out, from 1 to 24 hours. The cart is kept. Leave empty to go back to 4 hours.",
+        "bouton": "Save the sign-out delay"
       }
     },
     "evenements": {
