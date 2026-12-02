@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rendre } from "./aides-dom";
 
 const enregistrerTranchesPrix = vi.fn();
@@ -15,11 +15,17 @@ vi.mock("@/modules/catalogue/actions", () => ({
 
 import { EditeurTranchesPrix } from "@/components/admin/EditeurTranchesPrix";
 import { FormulaireReglage } from "@/components/admin/FormulaireReglage";
+import { GardeModifications } from "@/components/admin/GardeModifications";
+
+// Lien interne de même origine (jsdom : http://localhost:3000).
+const LIEN_INTERNE = "/fr/admin/test-garde";
 
 const DEUX = [
   { ordre: 1, libelleFr: "Petit", libelleEn: "Small", basCents: 0, hautCents: 2000 },
   { ordre: 2, libelleFr: "Grand", libelleEn: "Large", basCents: 2000, hautCents: null },
 ];
+
+afterEach(() => vi.restoreAllMocks());
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -147,34 +153,87 @@ describe("EditeurTranchesPrix", () => {
   });
 });
 
+// C2-c : une liste de tranches modifiée et non enregistrée est couverte par le garde de la page (même règle que les lignes de réglage).
+describe("EditeurTranchesPrix sous le garde de la page", () => {
+  const avecGarde = () =>
+    rendre(
+      <GardeModifications message="TEST_ quitter ?">
+        <a href={LIEN_INTERNE}>TEST_ lien</a>
+        <EditeurTranchesPrix tranches={DEUX} />
+      </GardeModifications>,
+    );
+
+  it("aucune modification : aucune confirmation ; modification : confirmation, refus = navigation annulée, saisie gardée", async () => {
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    avecGarde();
+    const lien = screen.getByRole("link", { name: "TEST_ lien" });
+    const clic = () => {
+      const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      lien.dispatchEvent(e);
+      return e;
+    };
+    expect(clic().defaultPrevented).toBe(false);
+    expect(confirmer).not.toHaveBeenCalled();
+
+    await user.type(screen.getByRole("textbox", { name: "Tranche 1 : libellé" }), "X");
+    expect(clic().defaultPrevented).toBe(true);
+    expect(confirmer).toHaveBeenCalledWith("TEST_ quitter ?");
+    expect((screen.getByRole("textbox", { name: "Tranche 1 : libellé" }) as HTMLInputElement).value).toBe("PetitX");
+
+    // Retour à la liste enregistrée : plus de confirmation.
+    await user.type(screen.getByRole("textbox", { name: "Tranche 1 : libellé" }), "{Backspace}");
+    confirmer.mockClear();
+    expect(clic().defaultPrevented).toBe(false);
+    expect(confirmer).not.toHaveBeenCalled();
+  });
+
+  it("après un enregistrement réussi : plus de confirmation", async () => {
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    enregistrerTranchesPrix.mockResolvedValue({ statut: "succes" });
+    const user = userEvent.setup();
+    avecGarde();
+    await user.type(screen.getByRole("textbox", { name: "Tranche 1 : libellé" }), "X");
+    await user.click(screen.getByRole("button", { name: "Enregistrer les tranches" }));
+    expect(await screen.findByText("Tranches enregistrées.")).toBeTruthy();
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    screen.getByRole("link", { name: "TEST_ lien" }).dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(confirmer).not.toHaveBeenCalled();
+  });
+});
+
 describe("FormulaireReglage : forfait, retrait, plafond", () => {
   it("forfait jamais saisi : « Valeur à fixer », champ vide", () => {
     rendre(<FormulaireReglage cle="forfait_livraison_goma_cents" valeur={null} />);
     expect(screen.getByText("Valeur à fixer")).toBeTruthy();
-    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Goma (USD)" }) as HTMLInputElement).value).toBe("");
+    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }) as HTMLInputElement).value).toBe("");
   });
 
   it("forfait enregistré en centimes : montré en USD dans le champ et en texte", () => {
     rendre(<FormulaireReglage cle="forfait_livraison_goma_cents" valeur="550" />);
-    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Goma (USD)" }) as HTMLInputElement).value).toBe("5.50");
-    expect(screen.getByText(/Valeur actuelle : 5,50/)).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }) as HTMLInputElement).value).toBe("5.50");
+    expect(screen.queryByText("Valeur à fixer")).toBeNull();
+    // Unité accolée au champ et reliée à lui.
+    const champ = screen.getByRole("textbox", { name: "Forfait de livraison à Goma" });
+    expect(document.getElementById(champ.getAttribute("aria-describedby")!.split(" ")[0])?.textContent).toBe("USD");
   });
 
   it("forfait 0 : montré comme une valeur (gratuit), pas comme « Valeur à fixer »", () => {
     rendre(<FormulaireReglage cle="forfait_livraison_bukavu_cents" valeur="0" />);
     expect(screen.queryByText("Valeur à fixer")).toBeNull();
-    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Bukavu (USD)" }) as HTMLInputElement).value).toBe("0");
+    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Bukavu" }) as HTMLInputElement).value).toBe("0");
   });
 
   it("forfait invalide : erreur sous le champ, saisie telle que tapée conservée", async () => {
     enregistrerReglage.mockResolvedValue({ statut: "erreur", cle: "forfait_livraison_goma_cents", erreur: "forfait_goma_invalide", valeur: "5,555" });
     const user = userEvent.setup();
     rendre(<FormulaireReglage cle="forfait_livraison_goma_cents" valeur={null} />);
-    await user.type(screen.getByRole("textbox", { name: "Forfait de livraison à Goma (USD)" }), "5,555");
-    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await user.type(screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }), "5,555");
+    await user.click(screen.getByRole("button", { name: "Enregistrer le forfait de Goma" }));
     const alerte = await screen.findByRole("alert");
     expect(alerte.textContent).toMatch(/forfait de Goma/);
-    const champ = screen.getByRole("textbox", { name: "Forfait de livraison à Goma (USD)" }) as HTMLInputElement;
+    const champ = screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }) as HTMLInputElement;
     expect(champ.value).toBe("5,555");
     expect(champ.getAttribute("aria-describedby")).toContain(alerte.id);
   });
@@ -183,10 +242,12 @@ describe("FormulaireReglage : forfait, retrait, plafond", () => {
     enregistrerReglage.mockResolvedValue({ statut: "succes", cle: "forfait_livraison_goma_cents", valeur: "550" });
     const user = userEvent.setup();
     rendre(<FormulaireReglage cle="forfait_livraison_goma_cents" valeur={null} />);
-    await user.type(screen.getByRole("textbox", { name: "Forfait de livraison à Goma (USD)" }), "5,50");
-    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await user.type(screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }), "5,50");
+    await user.click(screen.getByRole("button", { name: "Enregistrer le forfait de Goma" }));
     expect(await screen.findByText("Réglage enregistré.")).toBeTruthy();
-    expect(screen.getByText(/Valeur actuelle : 5,50/)).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Forfait de livraison à Goma" }) as HTMLInputElement).value).toBe("5.50");
+    expect(screen.queryByText("Valeur à fixer")).toBeNull();
+    expect(screen.queryByText("Non enregistré")).toBeNull();
   });
 
   it("retrait : zone de texte à libellé visible ; plafond : champ numérique", () => {
@@ -199,6 +260,8 @@ describe("FormulaireReglage : forfait, retrait, plafond", () => {
     const retrait = screen.getByRole("textbox", { name: "Lieu de retrait gratuit à Goma" });
     expect(retrait.tagName).toBe("TEXTAREA");
     expect((retrait as HTMLTextAreaElement).value).toBe("Texte de test");
-    expect(screen.getByRole("textbox", { name: "Plafond de fabrication (pièces)" }).getAttribute("inputmode")).toBe("numeric");
+    const plafond = screen.getByRole("textbox", { name: "Plafond de fabrication" });
+    expect(plafond.getAttribute("inputmode")).toBe("numeric");
+    expect(document.getElementById(plafond.getAttribute("aria-describedby")!.split(" ")[0])?.textContent).toBe("pièces");
   });
 });

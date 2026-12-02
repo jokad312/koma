@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { ChampTexte } from "@/components/admin/ChampTexte";
+import { useSignalerModification } from "@/components/admin/GardeModifications";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { prixPourSaisie } from "@/lib/argent";
@@ -14,6 +15,9 @@ const BOUTON =
   "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border border-border-field bg-surface px-4 text-text-primary aria-disabled:cursor-not-allowed aria-disabled:text-text-secondary";
 
 type Ligne = { cle: string; libelleFr: string; libelleEn: string; bas: string; haut: string };
+
+// Empreinte des valeurs saisies (sans les clés de rendu) : sert à savoir si la liste diffère de la dernière liste enregistrée.
+const empreinte = (lignes: readonly Ligne[]) => JSON.stringify(lignes.map(({ libelleFr, libelleEn, bas, haut }) => [libelleFr, libelleEn, bas, haut]));
 
 function Fleche({ haut }: { haut: boolean }) {
   return (
@@ -41,6 +45,9 @@ export function EditeurTranchesPrix({ tranches }: { tranches: readonly TranchePr
     })),
   );
   const [enregistrees, setEnregistrees] = useState(tranches.length);
+  // C2-c : dernière liste enregistrée (au chargement, puis après chaque succès) ; une liste différente est signalée au garde de la page.
+  const [empreinteEnregistree, setEmpreinteEnregistree] = useState(() => empreinte(lignes));
+  useSignalerModification(empreinte(lignes) !== empreinteEnregistree);
   const [etat, setEtat] = useState<EtatTranches | null>(null);
   const [annonce, setAnnonce] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -95,12 +102,16 @@ export function EditeurTranchesPrix({ tranches }: { tranches: readonly TranchePr
     enVol.current = true;
     setEtat(null);
     setAnnonce(null);
+    const envoyees = empreinte(lignes);
     demarrer(async () => {
       try {
         const resultat = await enregistrerTranchesPrix(lignes.map(({ libelleFr, libelleEn, bas, haut }) => ({ libelleFr, libelleEn, bas, haut })));
         if (resultat.statut === "erreur") cibleFocus.current = idErreur;
         setEtat(resultat);
-        if (resultat.statut === "succes") setEnregistrees(lignes.length);
+        if (resultat.statut === "succes") {
+          setEnregistrees(lignes.length);
+          setEmpreinteEnregistree(envoyees);
+        }
       } catch {
         cibleFocus.current = idErreur;
         setEtat({ statut: "erreur", erreur: "generique" });
@@ -116,10 +127,11 @@ export function EditeurTranchesPrix({ tranches }: { tranches: readonly TranchePr
   const erreurDe = (index: number, champ: ChampTranche) => (erreur && erreur.ligne === index + 1 && erreur.champ === champ ? messageErreur : null);
 
   return (
-    <section aria-labelledby={`${base}-titre`} className="flex flex-col gap-3 rounded-[22px] border border-admin-contour bg-admin-panneau p-5 text-text-primary">
-      <h2 id={`${base}-titre`} className="t-label text-[18px] leading-6 uppercase">
+    // C2-c : le cadre est le panneau « Catalogue » de la page ; l'éditeur n'en dessine plus.
+    <section aria-labelledby={`${base}-titre`} className="flex flex-col gap-3">
+      <h3 id={`${base}-titre`} className="t-label">
         {t("titre")}
-      </h2>
+      </h3>
       <p className="t-small text-text-secondary">{enregistrees > 0 ? t("nombreEnregistrees", { nombre: enregistrees }) : t("valeurAFixer")}</p>
       <p className="t-small text-text-secondary">{t("aide")}</p>
       <form onSubmit={enregistrer} noValidate className="flex flex-col gap-4">

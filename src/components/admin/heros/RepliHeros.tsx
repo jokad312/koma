@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { nb } from "@/components/ui/Nombre";
 import Image from "next/image";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { useSignalerModification } from "@/components/admin/GardeModifications";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -26,6 +27,10 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
   const base = useId();
   const refFichier = useRef<HTMLInputElement>(null);
   const [altFr, setAltFr] = useState(altFrActuel ?? "");
+  // C2-c : texte enregistré et fichier choisi mais pas encore enregistré ; l'un ou l'autre est signalé au garde de la page.
+  const [altEnregistre, setAltEnregistre] = useState(altFrActuel ?? "");
+  const [fichierChoisi, setFichierChoisi] = useState(false);
+  useSignalerModification(fichierChoisi || altFr !== altEnregistre);
   // Texte anglais sans champ (site en français uniquement) : il repart tel quel seulement quand l'image ne change pas (correction des textes) ;
   // une nouvelle image envoie un anglais vide et le serveur y copie le nouveau texte français (Q5 : copie à la création).
   const [altEn] = useState(altEnActuel ?? "");
@@ -101,6 +106,8 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
       const fini = await finaliserRepli({ objet: autorisation.objet, altFr, altEn: "" });
       if (fini.statut === "erreur") return setErreur({ code: fini.erreur, champ: champDe(fini.erreur) });
       setMessage(t("repli.succes"));
+      setAltEnregistre(altFr);
+      setFichierChoisi(false);
       if (refFichier.current) refFichier.current.value = "";
       router.refresh();
     } catch {
@@ -137,6 +144,7 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
     try {
       const r = await modifierAltRepli({ altFr, altEn });
       if (r.statut === "erreur") return setErreur({ code: r.erreur, champ: champDe(r.erreur) });
+      setAltEnregistre(altFr);
       setMessage(t("repli.altSucces"));
       router.refresh();
     } catch {
@@ -182,6 +190,7 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
             name="fichier"
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setFichierChoisi((e.target.files?.length ?? 0) > 0)}
             disabled={occupe}
             aria-invalid={erreurFichier ? true : undefined}
             aria-describedby={`${idFichier}-aide${erreurFichier ? ` ${idFichier}-erreur` : ""}`}

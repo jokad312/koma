@@ -994,30 +994,40 @@
     "reglages": {
       "titre": "Réglages",
       "intro": "Ce que tu règles ici s'applique au site. Chaque modification est enregistrée dans le journal.",
-      "valeurActuelle": "Valeur actuelle : {valeur}",
       "valeurAFixer": "Valeur à fixer",
       "enregistrer": "Enregistrer",
-      "enCours": "Enregistrement…",
       "succes": "Réglage enregistré.",
+      "nonEnregistre": "Non enregistré",
+      "quitterSansEnregistrer": "Des réglages ne sont pas enregistrés. Quitter la page quand même ? Les changements non enregistrés seront perdus.",
+      "groupes": {
+        "site": "Site",
+        "livraison": "Livraison et retrait",
+        "paiement": "Paiement et pass",
+        "relances": "Relances",
+        "catalogue": "Catalogue",
+        "accueil": "Accueil"
+      },
       "nomSite": {
-        "titre": "Nom du site",
         "libelle": "Nom du site",
-        "aide": "De 1 à 60 caractères. Il apparaît dans l'en-tête, le pied de page et le titre des pages."
+        "aide": "De 1 à 60 caractères. Il apparaît dans l'en-tête, le pied de page et le titre des pages.",
+        "bouton": "Enregistrer le nom du site"
       },
       "numeroWhatsapp": {
-        "titre": "Numéro WhatsApp",
         "libelle": "Numéro WhatsApp",
-        "aide": "Format international : le signe + puis 8 à 15 chiffres, par exemple +243 970 000 000. Laisse vide pour l'effacer."
+        "aide": "Format international : le signe + puis 8 à 15 chiffres, par exemple +243 970 000 000. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le numéro WhatsApp"
       },
       "forfaitGoma": {
-        "titre": "Forfait de livraison à Goma",
-        "libelle": "Forfait de livraison à Goma (USD)",
-        "aide": "Montant en dollars américains, de 0 à 1000, deux décimales au plus, par exemple 5 ou 5,50. 0 veut dire livraison gratuite. Laisse vide pour l'effacer."
+        "libelle": "Forfait de livraison à Goma",
+        "unite": "USD",
+        "aide": "Montant en dollars américains, de 0 à 1000, deux décimales au plus, par exemple 5 ou 5,50. 0 veut dire livraison gratuite. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le forfait de Goma"
       },
       "forfaitBukavu": {
-        "titre": "Forfait de livraison à Bukavu",
-        "libelle": "Forfait de livraison à Bukavu (USD)",
-        "aide": "Montant en dollars américains, de 0 à 1000, deux décimales au plus, par exemple 8 ou 8,50. 0 veut dire livraison gratuite. Laisse vide pour l'effacer."
+        "libelle": "Forfait de livraison à Bukavu",
+        "unite": "USD",
+        "aide": "Montant en dollars américains, de 0 à 1000, deux décimales au plus, par exemple 8 ou 8,50. 0 veut dire livraison gratuite. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le forfait de Bukavu"
       },
       "delais": {
         "titre": "Délais de remise",
@@ -1026,19 +1036,20 @@
         "bukavu": "Bukavu : livraison en un jour au plus."
       },
       "retraitFr": {
-        "titre": "Retrait à Goma (français)",
         "libelle": "Lieu de retrait gratuit à Goma",
-        "aide": "De 1 à 500 caractères : l'adresse ou les indications que le client verra. Laisse vide pour l'effacer."
+        "aide": "De 1 à 500 caractères : l'adresse ou les indications que le client verra. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le lieu de retrait"
       },
       "retraitEn": {
-        "titre": "Retrait à Goma (anglais)",
         "libelle": "Lieu de retrait gratuit à Goma, en anglais",
-        "aide": "De 1 à 500 caractères : le même lieu, en anglais. Laisse vide pour l'effacer."
+        "aide": "De 1 à 500 caractères : le même lieu, en anglais. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le lieu de retrait en anglais"
       },
       "plafond": {
-        "titre": "Plafond de fabrication",
-        "libelle": "Plafond de fabrication (pièces)",
-        "aide": "Nombre entier de pièces, de 1 à 10000, que tu peux fabriquer en même temps. Il n'est jamais affiché aux clients. Laisse vide pour l'effacer."
+        "libelle": "Plafond de fabrication",
+        "unite": "pièces",
+        "aide": "Nombre entier de pièces, de 1 à 10000, que tu peux fabriquer en même temps. Il n'est jamais affiché aux clients. Laisse vide pour l'effacer.",
+        "bouton": "Enregistrer le plafond de fabrication"
       },
       "erreurs": {
         "nom_invalide": "Le nom doit avoir de 1 à 60 caractères.",
@@ -1091,7 +1102,6 @@
         }
       },
       "heros": {
-        "titre": "Héros de l'accueil",
         "intro": "Ce que le visiteur voit en arrivant : le Cosplay vedette, la vidéo de fabrication et la photo qui la remplace quand la vidéo ne peut pas se lire. Sans vidéo ni photo, l'accueil n'affiche que l'accroche.",
         "bunnyAbsent": "La bibliothèque Bunny publique n'est pas configurée sur ce serveur (identifiant, clé ou adresse du CDN manquants). Aucune vidéo ne peut être envoyée.",
         "vedette": {
@@ -1177,29 +1187,34 @@
         }
       },
       "delaiPaiement": {
-        "titre": "Délai de paiement",
-        "libelle": "Délai de paiement (minutes)",
-        "aide": "Temps laissé au client pour payer une commande en attente, de 1 à 1440 minutes. Passé ce délai, la commande expire et les articles sont libérés. Laisse vide pour l'effacer : aucune commande ne pourra alors être créée."
+        "libelle": "Délai de paiement",
+        "unite": "minutes",
+        "aide": "Temps laissé au client pour payer une commande en attente, de 1 à 1440 minutes. Passé ce délai, la commande expire et les articles sont libérés. Laisse vide pour l'effacer : aucune commande ne pourra alors être créée.",
+        "bouton": "Enregistrer le délai de paiement"
       },
       "fraisAnnulationPass": {
-        "titre": "Frais d'annulation des Pass",
-        "libelle": "Frais d'annulation des Pass (%)",
-        "aide": "Pourcentage retenu quand un Pass est annulé, de 0 à 100. Tant que ce réglage est vide, aucune annulation de Pass ne peut être acceptée."
+        "libelle": "Frais d'annulation des Pass",
+        "unite": "%",
+        "aide": "Pourcentage retenu quand un Pass est annulé, de 0 à 100. Tant que ce réglage est vide, aucune annulation de Pass ne peut être acceptée.",
+        "bouton": "Enregistrer les frais d'annulation des Pass"
       },
       "delaiStand": {
-        "titre": "Délai de paiement d'un Stand",
-        "libelle": "Délai de paiement d'un Stand (heures)",
-        "aide": "Temps laissé à un exposant pour payer son Stand après l'acceptation de sa candidature, de 1 à 168 heures. Passé ce délai, la place est libérée. Tant que ce réglage est vide, aucune candidature ne peut être acceptée."
+        "libelle": "Délai de paiement d'un Stand",
+        "unite": "heures",
+        "aide": "Temps laissé à un exposant pour payer son Stand après l'acceptation de sa candidature, de 1 à 168 heures. Passé ce délai, la place est libérée. Tant que ce réglage est vide, aucune candidature ne peut être acceptée.",
+        "bouton": "Enregistrer le délai de paiement d'un Stand"
       },
       "relancesRythme": {
-        "titre": "Rythme des Relances",
         "libelle": "Jours entre deux Relances",
-        "aide": "Nombre de jours minimum entre deux Relances envoyées à un même client après un achat, de 1 à 30. Tant que ce réglage est vide, aucune Relance n'est planifiée."
+        "unite": "jours",
+        "aide": "Nombre de jours minimum entre deux Relances envoyées à un même client après un achat, de 1 à 30. Tant que ce réglage est vide, aucune Relance n'est planifiée.",
+        "bouton": "Enregistrer le rythme des Relances"
       },
       "sessionInactivite": {
-        "titre": "Déconnexion après inactivité",
-        "libelle": "Heures d'inactivité avant déconnexion",
-        "aide": "Temps sans aucune visite ni action après lequel un compte connecté est déconnecté, de 1 à 24 heures. Le panier est conservé. Laisse vide pour revenir à 4 heures."
+        "libelle": "Déconnexion après inactivité",
+        "unite": "heures",
+        "aide": "Temps sans aucune visite ni action après lequel un compte connecté est déconnecté, de 1 à 24 heures. Le panier est conservé. Laisse vide pour revenir à 4 heures.",
+        "bouton": "Enregistrer le délai de déconnexion"
       }
     },
     "evenements": {

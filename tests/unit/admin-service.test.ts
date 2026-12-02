@@ -43,6 +43,15 @@ describe("enregistrerReglage", () => {
     expect(appels.reglages).toEqual([]);
   });
 
+  // C2-c (ajout 3) : virgule ou point décimal, le forfait est enregistré en centimes.
+  it.each(["5,50", "5.50"])("forfait « %s » : enregistré comme 550 centimes", async (valeur) => {
+    for (const cle of ["forfait_livraison_goma_cents", "forfait_livraison_bukavu_cents"] as const) {
+      const { deps, appels } = creerTestDependancesAdmin();
+      expect(await enregistrerReglage(deps, { cle, valeur })).toEqual({ ok: true, valeur: "550" });
+      expect(appels.reglages).toMatchObject([{ cle, valeur: "550" }]);
+    }
+  });
+
   it("nom de 60 caractères : accepté", async () => {
     const { deps } = creerTestDependancesAdmin();
     expect((await enregistrerReglage(deps, { cle: "nom_site", valeur: "x".repeat(60) })).ok).toBe(true);
