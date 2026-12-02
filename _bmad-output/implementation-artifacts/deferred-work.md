@@ -623,10 +623,6 @@
   evidence: navigation-entrees.ts ; e2e « un Assistant voit toujours la 404 sur le tableau de bord » ; antérieur à C1. À trancher par Jonathan : masquer l'entrée ou donner à l'Assistant une page d'accueil admin.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
-  summary: Test e2e instable en local, suite complète seulement : `tests/e2e/accueils.spec.ts:137` (mobile, retour vers /fr/panier après connexion) échoue sur `toHaveURL(/\/fr\/panier$/)` (adresse vide après 5 s).
-  evidence: 2 échecs en suite complète le 2026-12-01 (Node 26 puis Node 24), vert quand il est lancé seul ; la première compilation de /fr/panier prend 2,5 s sous la charge. Sans lien avec C1 (ni connexion ni panier touchés). À surveiller en CI ; piste : délai de `toHaveURL` plus long sur ce test.
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-c1-pages-indicateurs-et-a-faire.md`
   summary: Avec « réduire les animations », la règle de `src/app/globals.css` (`transition-duration: 0.01ms !important` sur tous les éléments) transforme TOUT changement de style en transition (propriété « all » par défaut) : une valeur calculée ne change qu'à l'image suivante, ce qui fausse toute mesure faite juste après un changement de style.
   evidence: trouvé en C1 (2026-12-01) : le chiffre des cartes de l'admin était mesuré à son ancienne taille (37 px au lieu de 26 px) ; corrigé localement par `transition-none` sur ChiffreAjuste, e2e en mouvement réduit. Piste globale (à décider) : `transition: none !important` ou ne viser que les éléments qui ont une transition.
 
@@ -644,3 +640,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-c2a-galerie-et-libelle-sm1.md`
   summary: La Galerie de l'admin lit toutes les photos et signe tous les aperçus à chaque affichage ; la pagination de 20 ne découpe qu'après la lecture.
   evidence: lirePhotosAdmin (story 8.2) inchangé ; C2-a interdit toute nouvelle lecture. Coût qui grandit avec la galerie.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-e2e-stable-prechauffage.md`
+  summary: Le préchauffage ne compile pas les pages fiche (cosplays, accessoires, vetements, autres-articles, kits) ni la page d'un Article : avec `TEST_inexistant` (ou tout slug absent de la base), le proxy réécrit vers `/fr/introuvable` en 404 avant la page.
+  evidence: `src/proxy.ts` (fiche ou article inconnu) et `FORME_SLUG` de `src/modules/catalogue/existence.ts` ; relevé par la revue du 2026-12-02. Suites 6 et 7 vertes malgré ce trou : décision de Jonathan de garder « TEST_inexistant uniquement ». À reprendre si un e2e de fiche redevient instable (piste : lire en lecture seule une fiche publiée existante).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-e2e-stable-prechauffage.md`
+  summary: `tests/e2e/admin.spec.ts:124` (« 999 999,00 $US tient dans la carte Revenu total ») a échoué une fois en suite complète (1024 px, montant sur 2 lignes) pendant que des tests unitaires tournaient en parallèle sur la même machine.
+  evidence: suite 5 du 2026-12-02 (1 échec), suites 6 et 7 vertes sans autre charge. Le test mesure une seule fois 500 ms après le changement de texte (exigence voulue) ; sensible à la charge de la machine. À surveiller ; ne pas assouplir sans décision de Jonathan.
