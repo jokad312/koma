@@ -648,3 +648,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-e2e-stable-prechauffage.md`
   summary: `tests/e2e/admin.spec.ts:124` (« 999 999,00 $US tient dans la carte Revenu total ») a échoué une fois en suite complète (1024 px, montant sur 2 lignes) pendant que des tests unitaires tournaient en parallèle sur la même machine.
   evidence: suite 5 du 2026-12-02 (1 échec), suites 6 et 7 vertes sans autre charge. Le test mesure une seule fois 500 ms après le changement de texte (exigence voulue) ; sensible à la charge de la machine. À surveiller ; ne pas assouplir sans décision de Jonathan.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-c2b-prestataires.md`
+  summary: Couverture : remplacer le champ Opérateur en texte libre par une liste des codes de l'agrégateur (ex. VODACOM_MPESA_COD, AIRTEL_COD, ORANGE_COD pour PawaPay RDC).
+  evidence: demandé par Jonathan à la validation des captures C2-b (2026-12-02) ; le champ reste en texte libre dans C2-b (actions inchangées). Les codes viennent de la documentation officielle de chaque agrégateur (règle 9).

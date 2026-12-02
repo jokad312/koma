@@ -2414,8 +2414,6 @@
       "desactiver": "Turn off {prestataire}",
       "monter": "Move {prestataire} up",
       "descendre": "Move {prestataire} down",
-      "rang": "Priority order: {rang}",
-      "moyens": "Methods: {moyens}",
       "moyen": {
         "mobile_money": "mobile money",
         "carte": "card"
@@ -2448,6 +2446,7 @@
         "ajouter": {
           "titre": "Add a country-operator pair",
           "pays": "Country code (2 letters, ISO standard)",
+          "aidePays": "For example CD for the DRC.",
           "operateur": "Operator",
           "source": "Source (document or contract)",
           "aideSource": "Give the official document or contract this pair comes from. It is required.",
@@ -2464,6 +2463,28 @@
           "introuvable": "This pair no longer exists. The list has been refreshed.",
           "generique": "The change could not be saved. Try again."
         }
+      },
+      "vide": "No payment provider is registered.",
+      "sansPriorite": "No priority order",
+      "sansCouverture": "No coverage: card only",
+      "colonnes": {
+        "priorite": "Priority",
+        "prestataire": "Provider",
+        "moyens": "Methods",
+        "couverture": "Coverage",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "resumeCouverture": {
+        "aucun": "No pair",
+        "detail": "{confirmes} confirmed · {aVerifier} to check"
+      },
+      "ouvrirCouverture": "Coverage",
+      "confirmationDesactiver": {
+        "titre": "Deactivate {prestataire}?",
+        "texte": "Customers will no longer be able to pay with this method.",
+        "annuler": "Cancel",
+        "confirmer": "Yes, deactivate"
       }
     },
     "codesPromo": {

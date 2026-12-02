@@ -89,6 +89,19 @@ describe("CouvertureAgregateur", () => {
     expect(document.getElementById(idAide)?.textContent).toContain("Elle est obligatoire");
     expect((screen.getByLabelText("Opérateur") as HTMLInputElement).value).toBe("TEST_op");
   });
+  it("champ Pays : aide « Par exemple CD pour la RDC. » reliée au champ, puis lue après l'erreur", async () => {
+    rendre(<CouvertureAgregateur prestataire="pawapay" nom="TEST_PawaPay" couples={[]} />);
+    const pays = screen.getByLabelText("Code du pays (2 lettres, norme ISO)");
+    expect(document.getElementById(pays.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Par exemple CD pour la RDC.");
+    expect(pays.getAttribute("aria-invalid")).toBeNull();
+    faux.ajouter.mockResolvedValue({ ok: false, erreur: "pays_invalide" });
+    await remplir("c", "TEST_op", "TEST source");
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter à la couverture de TEST_PawaPay" }));
+    await waitFor(() => expect(pays.getAttribute("aria-invalid")).toBe("true"));
+    const [idErreur, idAide] = (pays.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(document.getElementById(idErreur)?.textContent).toBe("Le code du pays doit avoir exactement 2 lettres.");
+    expect(document.getElementById(idAide)?.textContent).toBe("Par exemple CD pour la RDC.");
+  });
   it("couple déjà saisi : erreur reliée au champ Opérateur", async () => {
     faux.ajouter.mockResolvedValue({ ok: false, erreur: "couple_existant" });
     rendre(<CouvertureAgregateur prestataire="pawapay" nom="TEST_PawaPay" couples={[]} />);
