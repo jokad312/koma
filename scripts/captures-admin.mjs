@@ -55,6 +55,11 @@ const TOUTES_LES_VUES = [
   ["galerie-deposer", "Galerie : fenêtre « + Déposer une photo »", "/fr/admin/galerie?deposer=1", null],
   ["messages", "Messages", "/fr/admin/messages", null],
   ["prestataires", "Prestataires", "/fr/admin/prestataires", null],
+  // C2-b : fenêtre « Couverture de PawaPay » et confirmation « Désactiver … ? » (ouverte, jamais confirmée : rien n'est envoyé). La confirmation n'existe
+  // que pour un prestataire actif : sans prestataire actif dans la base, la vue est sautée et signalée au lieu d'en simuler un (règle 13).
+  // Une action qui renvoie false saute la vue (aucune capture trompeuse).
+  ["prestataires-couverture", "Prestataires : fenêtre « Couverture de PawaPay »", "/fr/admin/prestataires?couverture=pawapay", null],
+  ["prestataires-desactiver", "Prestataires : confirmation « Désactiver … ? »", "/fr/admin/prestataires", null, (p) => ouvrirConfirmationDesactiver(p)],
   ["reglages", "Réglages", "/fr/admin/reglages", null],
   // Point 2 de Jonathan (2026-11-21) : fiche d'un événement TEST_ complet et détail d'une commande TEST_ payée de deux articles (semés ci-dessous).
   ["fiche-evenement", "Fiche d'un événement TEST_", "/fr/admin/evenements/00000000-0000-4000-8916-00000000ee01", null],
@@ -62,6 +67,17 @@ const TOUTES_LES_VUES = [
   ["nouveau-code", "Nouveau code promo", "/fr/admin/codes-promo?nouveau=1", "07-codes-promo.png"],
   ["modifier-code", "Modifier un code promo TEST_", "/fr/admin/codes-promo?modifier=00000000-0000-4000-8916-00000000cc01", "07-codes-promo.png"],
 ];
+
+// Ouvre la confirmation « Désactiver … ? » du premier prestataire actif visible, sans la confirmer. Aucun prestataire actif : signalé, rien n'est simulé.
+async function ouvrirConfirmationDesactiver(page) {
+  const bouton = page.locator("[data-prestataire] button:visible", { hasText: /^Désactiver / }).first();
+  if ((await bouton.count()) === 0) {
+    console.log("prestataires-desactiver : aucun prestataire actif dans la base, confirmation non capturée");
+    return false;
+  }
+  await bouton.click();
+  await page.getByRole("dialog").waitFor();
+}
 
 // Création d'un article : titre, extrait et contenu. Rien n'est envoyé.
 async function remplirArticle(page) {
@@ -82,6 +98,8 @@ async function remplirCreation(page, famille, titre) {
   await page.locator("[data-defilement-fenetre]").evaluate((e) => e.scrollTo(0, 0));
 }
 const FILTRE = process.env.CAPTURES_VUES?.split(",").map((v) => v.trim()).filter(Boolean);
+// Vues sautées (action impossible sur la base, par exemple aucun prestataire actif) : signalées dans index.html au lieu d'une capture trompeuse.
+const sautees = new Set();
 const VUES = FILTRE?.length ? TOUTES_LES_VUES.filter(([cle]) => FILTRE.includes(cle)) : TOUTES_LES_VUES;
 
 function lireEnv() {
@@ -417,7 +435,10 @@ async function principal() {
     const page = await ctx.newPage();
     for (const [cle, , chemin, maquette, action] of VUES) {
       await ouvrir(page, chemin);
-      await action?.(page);
+      if ((await action?.(page)) === false) {
+        sautees.add(cle);
+        continue;
+      }
       const fichier = join(RACINE, `${cle}-sombre-1366.png`);
       await page.screenshot({ path: fichier });
       await page.screenshot({ path: join(RACINE, `${cle}-sombre-1366-entiere.png`), fullPage: true });
@@ -465,7 +486,11 @@ async function principal() {
         const c = await contexte(navigateur, admin, { largeur, hauteur, theme });
         const p = await c.newPage();
         await ouvrir(p, chemin);
-        await action?.(p);
+        if ((await action?.(p)) === false) {
+          sautees.add(cle);
+          await c.close();
+          continue;
+        }
         await p.screenshot({ path: join(RACINE, `${nom}.png`), fullPage: nom.endsWith("-entiere") || largeur < 1024 });
         rapport.largeurs[nom] = await mesures(p);
         await c.close();
@@ -538,16 +563,17 @@ async function principal() {
 
 function ecrirePage() {
   const img = (f, alt) => `<a href="${f}"><img loading="lazy" src="${f}" alt="${alt}"></a>`;
-  const sections = VUES.map(
-    ([cle, libelle, , maquette]) =>
-      maquette
+  const sections = VUES.map(([cle, libelle, , maquette]) =>
+    sautees.has(cle)
+      ? `<section id="${cle}"><h2>${libelle}</h2><p><strong>Non capturée</strong> : l'action n'est pas possible sur cette base (voir la sortie du script).</p></section>`
+      : maquette
         ? `<section id="${cle}"><h2>${libelle} · sombre · 1366 × 768</h2><p>Maquette à gauche, rendu à droite.</p>${img(`${cle}-cote-a-cote.jpg`, `${libelle} : maquette et rendu côte à côte`)}<p>Superposition à 50 % (rendu sur la maquette).</p>${img(`${cle}-superpose.jpg`, `${libelle} : superposition à 50 %`)}<p>Page entière (sombre).</p>${img(`${cle}-sombre-1366-entiere.png`, `${libelle} : page entière`)}</section>`
         : `<section id="${cle}"><h2>${libelle} · sombre · 1366 × 768 (pas de maquette)</h2>${img(`${cle}-sombre-1366.png`, `${libelle} : écran`)}<p>Page entière (sombre).</p>${img(`${cle}-sombre-1366-entiere.png`, `${libelle} : page entière`)}</section>`,
   );
   const autres = [
     ["menu-profil-sombre-1366.png", "Menu du profil ouvert (sombre, 1366)"],
     ["aide-sombre-1366.png", "Fenêtre « Aide » (sombre, 1366)"],
-    ...VUES.flatMap(([cle, libelle]) => [
+    ...VUES.filter(([cle]) => !sautees.has(cle)).flatMap(([cle, libelle]) => [
       [`${cle}-clair-1366.png`, `${libelle} en clair (1366)`],
       [`${cle}-clair-1366-entiere.png`, `${libelle} en clair, page entière (1366)`],
       [`${cle}-clair-390.png`, `${libelle} en clair à 390 px (barre du bas)`],

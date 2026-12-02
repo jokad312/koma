@@ -2414,14 +2414,12 @@
       "desactiver": "Désactiver {prestataire}",
       "monter": "Monter {prestataire}",
       "descendre": "Descendre {prestataire}",
-      "rang": "Ordre de priorité : {rang}",
-      "moyens": "Moyens : {moyens}",
       "moyen": {
         "mobile_money": "mobile money",
         "carte": "carte"
       },
       "adaptateurAbsent": "Adaptateur pas encore branché : ce prestataire ne peut pas être activé.",
-      "questionsOuvertes": "Adaptateur écrit, mais {n, plural, one {# point} other {# points}} de la documentation reste à trancher : le prestataire ne peut pas être activé.",
+      "questionsOuvertes": "Adaptateur écrit, mais {n, plural, one {# point de la documentation reste} other {# points de la documentation restent}} à trancher : le prestataire ne peut pas être activé.",
       "regleCarte": {
         "titre": "Règle de la carte (verrouillée)",
         "maishapay": "MaishaPay : paniers avec un produit physique et pass d'événement.",
@@ -2448,6 +2446,7 @@
         "ajouter": {
           "titre": "Ajouter un couple pays-opérateur",
           "pays": "Code du pays (2 lettres, norme ISO)",
+          "aidePays": "Par exemple CD pour la RDC.",
           "operateur": "Opérateur",
           "source": "Source (document ou contrat)",
           "aideSource": "Indique le document officiel ou le contrat dont ce couple est tiré. Elle est obligatoire.",
@@ -2464,6 +2463,28 @@
           "introuvable": "Ce couple n'existe plus. La liste a été actualisée.",
           "generique": "Le changement n'a pas pu être enregistré. Réessaie."
         }
+      },
+      "vide": "Aucun prestataire de paiement n'est enregistré.",
+      "sansPriorite": "Sans ordre de priorité",
+      "sansCouverture": "Pas de couverture : carte seulement",
+      "colonnes": {
+        "priorite": "Priorité",
+        "prestataire": "Prestataire",
+        "moyens": "Moyens",
+        "couverture": "Couverture",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "resumeCouverture": {
+        "aucun": "Aucun couple",
+        "detail": "{confirmes, plural, one {# confirmé} other {# confirmés}} · {aVerifier} à vérifier"
+      },
+      "ouvrirCouverture": "Couverture",
+      "confirmationDesactiver": {
+        "titre": "Désactiver {prestataire} ?",
+        "texte": "Les clients ne pourront plus payer par ce moyen.",
+        "annuler": "Annuler",
+        "confirmer": "Oui, désactiver"
       }
     },
     "codesPromo": {

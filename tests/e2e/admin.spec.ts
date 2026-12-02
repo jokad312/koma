@@ -735,6 +735,59 @@ test.describe("galerie (C2-a)", () => {
   });
 });
 
+// C2-b : page Prestataires dans le modèle B. Aucune action n'est lancée ici (activer, désactiver ou déplacer changerait l'état réel des prestataires de la
+// base) : la page, la fenêtre « Couverture de … » et la taille des zones cliquables sont vérifiées ; les actions le sont par les tests unitaires.
+test.describe("prestataires (C2-b)", () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  test("l'Admin voit le tableau et la règle de la carte ; « Couverture » ouvre la fenêtre, Échap ramène à la liste ; zones de 44 × 44 px ; 390 px sans débordement", async ({ page }) => {
+    test.skip(!env, "variables Supabase absentes");
+    const supprimer = await connecterCompteTest(page, env!, "test-e2e-c2b-admin-", "admin");
+    try {
+      // Flèches et liens « Couverture » visibles : au moins 44 × 44 px (boîte mesurée).
+      const mesurer = async () => {
+        const zones = page.locator('[data-prestataire] a[href*="couverture="]:visible, [data-prestataire] button[aria-label^="Monter"]:visible, [data-prestataire] button[aria-label^="Descendre"]:visible');
+        expect(await zones.count()).toBeGreaterThan(0);
+        for (const boite of await zones.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.width, h: r.height })))) {
+          expect(boite.l).toBeGreaterThanOrEqual(44);
+          expect(boite.h).toBeGreaterThanOrEqual(44);
+        }
+      };
+
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.goto("/fr/admin/prestataires");
+      await expect(page.getByRole("heading", { level: 1, name: "Prestataires de paiement" })).toBeVisible();
+      await expect(page.getByRole("table", { name: "Prestataires de paiement" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Règle de la carte (verrouillée)" })).toBeVisible();
+      await mesurer();
+
+      const lien = page.getByRole("table").getByRole("link", { name: /^Couverture de / }).first();
+      const nom = (await lien.getAttribute("aria-label")) ?? "";
+      await lien.click();
+      await expect(page).toHaveURL(/\/fr\/admin\/prestataires\?couverture=[a-z]+$/);
+      const fenetre = page.locator("[data-fenetre-formulaire]");
+      await expect(fenetre.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+      await attendreHydratation(page, "[data-fenetre-formulaire] input");
+      await expect(fenetre.getByRole("heading", { level: 2, name: "Ajouter un couple pays-opérateur" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page).toHaveURL(/\/fr\/admin\/prestataires$/);
+      await expect(fenetre).toHaveCount(0);
+
+      // À 390 px : cartes et fenêtre sans défilement horizontal ; mêmes zones de 44 px.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/fr/admin/prestataires");
+      await expect(page.getByRole("list", { name: "Prestataires de paiement" })).toBeVisible();
+      await mesurer();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.goto("/fr/admin/prestataires?couverture=pawapay");
+      await expect(page.locator("[data-fenetre-formulaire]")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    } finally {
+      await supprimer();
+    }
+  });
+});
+
 // Point 5 (2026-11-21) : avant l'hydratation, les champs des formulaires admin sont désactivés (aucune saisie perdue) ; ils s'activent ensuite.
 test.describe("garde d'hydratation de l'admin", () => {
   test.describe.configure({ timeout: 120_000 });
