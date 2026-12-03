@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { useRouter } from "@/i18n/navigation";
@@ -9,6 +9,7 @@ import { lireEnvPublique } from "@/lib/env";
 import { demarrerEnvoiTus } from "@/lib/supabase/envoi-tus";
 import { demanderEnvoiDepotAction, deposerPhotoWhatsappAction } from "@/modules/communaute/admin-actions";
 import { FORMATS_PHOTO_CLIENT, PHOTO_CLIENT_TAILLE_MAX } from "@/modules/communaute/types";
+import { ChampFichier } from "./ui/ChampFichier";
 import { CLASSES_PANNEAU, CLASSES_TITRE_PANNEAU } from "./ui/Panneau";
 import { useDansFenetre, useEnregistrementFenetre } from "./ui/FenetreFormulaire";
 
@@ -41,6 +42,14 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
   const enVol = useRef(false);
   const dansFenetre = useDansFenetre();
   const { enregistre, source } = useEnregistrementFenetre(enCours);
+
+  // Champ fichier commun (ui/ChampFichier, C2-d) : textes et formats de la Galerie.
+  const textesFichier = {
+    accept: "image/jpeg,image/png,image/webp",
+    bouton: t("choisirPhoto"),
+    texteChoisi: (nom: string) => t("photoChoisie", { nom }),
+    texteAucun: t("aucunePhoto"),
+  };
 
   const erreur = (code: string) => setEtat({ type: "erreur", texte: te.has(code) ? te(code) : te("generique") });
 
@@ -125,7 +134,7 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
         <label htmlFor={`${id}-photo`} className="t-label text-text-primary">
           {t("photo")}
         </label>
-        <ChampFichier refChamp={refPhoto} id={`${id}-photo`} aide={`${id}-formats`} nom={nomPhoto} surChoix={setNomPhoto} desactive={enCours} />
+        <ChampFichier refChamp={refPhoto} id={`${id}-photo`} aide={`${id}-formats`} nom={nomPhoto} surChoix={setNomPhoto} desactive={enCours} {...textesFichier} />
         <p id={`${id}-formats`} className="t-small text-text-secondary">
           {t("formats")}
         </p>
@@ -189,7 +198,7 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
         <label htmlFor={`${id}-capture`} className="t-label text-text-primary">
           {t("capture")}
         </label>
-        <ChampFichier refChamp={refCapture} id={`${id}-capture`} aide={`${id}-capture-aide`} nom={nomCapture} surChoix={setNomCapture} desactive={enCours} />
+        <ChampFichier refChamp={refCapture} id={`${id}-capture`} aide={`${id}-capture-aide`} nom={nomCapture} surChoix={setNomCapture} desactive={enCours} {...textesFichier} />
         <p id={`${id}-capture-aide`} className="t-small text-text-secondary">
           {t("captureAide")}
         </p>
@@ -202,51 +211,5 @@ export function DepotPhotoWhatsapp({ aujourdhui, ilYaUnAn }: { aujourdhui: strin
       </div>
       <div role="status">{etat ? <MessageEtat type={etat.type}>{etat.texte}</MessageEtat> : null}</div>
     </form>
-  );
-}
-
-// Champ fichier en français (C2-a, retour du 2026-12-01) : l'affichage natif (« Choose File / No file chosen ») dépend de la langue du navigateur.
-// Le libellé est le bouton visible « Choisir une photo » ; le champ natif, masqué visuellement, reste atteignable au clavier (focus montré sur la
-// pastille, Entrée ou Espace ouvrent le sélecteur) ; le nom du fichier choisi est affiché et annoncé avec le champ.
-function ChampFichier({
-  refChamp,
-  id,
-  aide,
-  nom,
-  surChoix,
-  desactive,
-}: {
-  refChamp: RefObject<HTMLInputElement | null>;
-  id: string;
-  aide: string;
-  nom: string | null;
-  surChoix: (nom: string | null) => void;
-  desactive: boolean;
-}) {
-  const t = useTranslations("Admin.galerie.depot");
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="relative rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary has-[:disabled]:opacity-60">
-        <label
-          htmlFor={id}
-          className="t-button inline-flex min-h-touch cursor-pointer items-center justify-center rounded-full bg-admin-filtre px-5 py-3 uppercase text-admin-sur-filtre"
-        >
-          {t("choisirPhoto")}
-        </label>
-        <input
-          ref={refChamp}
-          id={id}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={desactive}
-          onChange={(e) => surChoix(e.target.files?.[0]?.name ?? null)}
-          aria-describedby={`${aide} ${id}-nom`}
-          className="sr-only"
-        />
-      </div>
-      <p id={`${id}-nom`} className="t-small min-w-0 break-all text-text-secondary">
-        {nom ? t("photoChoisie", { nom }) : t("aucunePhoto")}
-      </p>
-    </div>
   );
 }

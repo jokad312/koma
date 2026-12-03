@@ -1105,12 +1105,11 @@
         "intro": "What visitors see on arrival: the featured cosplay, the making-of video and the photo that replaces it when the video cannot play. With no video and no photo, the home page shows only the tagline.",
         "bunnyAbsent": "The public Bunny library is not configured on this server (library ID, key or CDN address missing). No video can be uploaded.",
         "vedette": {
-          "titre": "Featured cosplay",
           "libelle": "Featured cosplay",
           "aide": "A published cosplay. It powers the hero's “Ready to wear” button.",
           "aucunPublie": "No cosplay is published yet.",
           "aucune": "No featured cosplay",
-          "enregistrer": "Save featured cosplay",
+          "bouton": "Save the featured cosplay",
           "succes": "Featured cosplay saved.",
           "retiree": "Featured cosplay removed."
         },
@@ -1127,7 +1126,10 @@
           "envoiEnCours": "An upload is in progress.",
           "fichier": {
             "libelle": "Video file",
-            "aide": "MP4, MOV or WebM, 200 MB at most. The video must not contain an audio track."
+            "aide": "MP4, MOV or WebM, 200 MB at most. The video must not contain an audio track.",
+            "choisir": "Choose a video",
+            "choisie": "Video chosen: {nom}",
+            "aucune": "No video chosen"
           },
           "envoyer": "Upload the video",
           "remplacer": "Replace the video",
@@ -1145,7 +1147,10 @@
           "aucune": "No fallback photo yet.",
           "fichier": {
             "libelle": "Photo file",
-            "aide": "JPEG, PNG or WebP, 15 MB at most."
+            "aide": "JPEG, PNG or WebP, 15 MB at most.",
+            "choisir": "Choose a photo",
+            "choisie": "Photo chosen: {nom}",
+            "aucune": "No photo chosen"
           },
           "altFr": {
             "libelle": "Alternative text in French",

@@ -273,3 +273,21 @@ describe("FormulaireReglage : forfait, retrait, plafond", () => {
     expect(document.getElementById(plafond.getAttribute("aria-describedby")!.split(" ")[0])?.textContent).toBe("pièces");
   });
 });
+
+// C2-d : boutons de l'éditeur au style des boutons discrets des réglages ; un seul bouton rouge, à la largeur de son texte.
+describe("EditeurTranchesPrix : apparence des réglages (C2-d)", () => {
+  it("Monter, Descendre, Retirer et Ajouter : boutons discrets ; Enregistrer : seul bouton rouge, dans un bloc à gauche", () => {
+    const { container } = rendre(<EditeurTranchesPrix tranches={DEUX} />);
+    for (const nom of ["Monter la tranche 2", "Descendre la tranche 1", "Retirer la tranche 1", "Ajouter une tranche"]) {
+      const classes = screen.getByRole("button", { name: nom }).className.split(" ");
+      expect(classes).toContain("border-border-field");
+      expect(classes).toContain("t-button");
+      expect(classes).not.toContain("bg-primary");
+    }
+    const rouges = [...container.querySelectorAll("button")].filter((b) => b.className.split(" ").includes("bg-primary"));
+    expect(rouges.map((b) => b.textContent)).toEqual(["Enregistrer les tranches"]);
+    // Pas étiré par la colonne du formulaire : enveloppé dans un bloc qui ne l'élargit pas.
+    expect(rouges[0].parentElement?.tagName).toBe("DIV");
+    expect(rouges[0].className).not.toContain("w-full");
+  });
+});
