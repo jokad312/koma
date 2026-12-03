@@ -546,6 +546,16 @@
     }
   },
   "Admin": {
+    "erreur": {
+      "titre": "Page en erreur",
+      "texte": "Cette page n'a pas pu s'afficher.",
+      "reessayer": "Réessayer",
+      "lien": "Aller à la page « {page} »",
+      "liens": {
+        "tableau": "Retour au tableau de bord",
+        "commandes": "Retour aux commandes"
+      }
+    },
     "tableau": {
       "titre": "Tableau de bord",
       "intro": "Ce qui demande une action d'abord, puis les chiffres. Montants en USD ; les jours sont ceux de Goma.",
