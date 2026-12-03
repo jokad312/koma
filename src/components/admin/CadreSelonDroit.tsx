@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 import { lireSessionVerifiee } from "@/lib/auth/compte";
 import { lireRole } from "@/lib/auth/droits";
@@ -17,7 +18,10 @@ export async function CadreSelonDroit({ children }: { children: ReactNode }) {
   try {
     const session = await lireSessionVerifiee();
     if (session) role = await lireRole(session.compteId);
-  } catch {
+  } catch (e) {
+    // Les signaux internes de Next.js (prérendu de la coque, redirection) doivent remonter : les avaler figerait la page sans cadre et journaliserait une
+    // fausse panne (relevé dans le journal de la CI de C3, 2026-12-03). Toute autre erreur : la page seule.
+    unstable_rethrow(e);
     console.error("[admin] Rôle illisible : page affichée sans le cadre admin");
     role = null;
   }

@@ -10,6 +10,8 @@ const PORT = 3200;
 export default defineConfig({
   testDir: "tests/e2e-prod",
   workers: 1,
+  // Rapport « list » : chaque test est nommé dans le journal de la CI (preuve qu'un test donné a tourné, pas seulement « 8 passed »).
+  reporter: "list",
   use: { ...MOBILE, baseURL: `http://localhost:${PORT}`, locale: "fr-FR", timezoneId: "Africa/Lubumbashi", launchOptions: { args: ["--lang=fr-FR"] } },
   webServer: {
     command: `npx next start -p ${PORT}`,

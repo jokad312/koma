@@ -9,6 +9,7 @@ const etat = vi.hoisted(() => ({
   session: { compteId: "TEST_compte" } as { compteId: string } | null,
   role: "admin" as "admin" | "assistant" | "benevole" | null,
   panneRole: false,
+  signalNext: false,
   chemin: "/admin",
   parametres: "",
   refus: null as null | "KS_NON_CONNECTE" | "KS_DROIT_REFUSE" | "KS_VERIFICATION_IMPOSSIBLE",
@@ -26,6 +27,7 @@ vi.mock("@/lib/auth/droits", async () => {
   return {
     DroitRefuseError,
     lireRole: async () => {
+      if (etat.signalNext) throw new Error("TEST_signal_next");
       if (etat.panneRole) throw new DroitRefuseError("KS_VERIFICATION_IMPOSSIBLE");
       return etat.role;
     },
@@ -40,7 +42,13 @@ vi.mock("@/modules/admin/queries", () => ({ compterMessagesNouveaux: lecture }))
 // La coquille réelle a ses propres tests (coque-admin.test.tsx) : ici, on regarde seulement si le cadre est choisi, et avec quel rôle.
 vi.mock("@/components/admin/CoqueAdmin", () => ({ CoqueAdmin: (p: { role: string; children: unknown }) => p }));
 vi.mock("@/i18n/navigation", () => ({ usePathname: () => etat.chemin }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(etat.parametres) }));
+// unstable_rethrow : relance les signaux internes de Next.js (ici, une erreur marquée TEST_signal_next), comme le vrai.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(etat.parametres),
+  unstable_rethrow: (e: unknown) => {
+    if (e instanceof Error && e.message === "TEST_signal_next") throw e;
+  },
+}));
 vi.mock("next/server", () => ({
   connection: async () => {},
   NextResponse: { json: (corps: unknown, init?: { status?: number; headers?: Record<string, string> }) => ({ corps, status: init?.status ?? 200, headers: init?.headers ?? {} }) },
@@ -54,6 +62,7 @@ beforeEach(() => {
   etat.session = { compteId: "TEST_compte" };
   etat.role = "admin";
   etat.panneRole = false;
+  etat.signalNext = false;
   etat.chemin = "/admin";
   etat.parametres = "";
   etat.refus = null;
@@ -86,6 +95,13 @@ describe("CadreSelonDroit (layout admin, C3)", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     etat.panneRole = true;
     expect(await cadre()).toBe("TEST_page");
+  });
+
+  it("signal interne de Next.js (prérendu, redirection) : relancé, ni avalé ni journalisé comme une panne", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    etat.signalNext = true;
+    await expect(cadre()).rejects.toThrow("TEST_signal_next");
+    expect(journal).not.toHaveBeenCalled();
   });
 });
 
