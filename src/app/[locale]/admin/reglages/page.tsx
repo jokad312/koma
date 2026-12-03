@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ReglagesSelonDroit } from "@/components/admin/ReglagesSelonDroit";
 import { Squelette } from "@/components/ui/Squelette";
 import { routing, type Locale } from "@/i18n/routing";
@@ -37,9 +36,9 @@ async function Contenu({ locale }: { locale: Locale }) {
   await exigerAdminPage(locale, CHEMIN, "reglages.modifier");
   const [reglages, tranches, heros] = await Promise.all([lireReglagesAdmin(), lireTranchesPrixAdmin(), lireHerosAdmin()]);
   return (
-    <CoqueAdmin>
+    <>
       <ReglagesSelonDroit reglages={reglages} tranches={tranches} heros={heros} />
-    </CoqueAdmin>
+    </>
   );
 }
 

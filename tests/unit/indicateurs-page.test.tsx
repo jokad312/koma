@@ -28,7 +28,6 @@ vi.mock("@/i18n/navigation", () => ({
 vi.mock("@/lib/auth/droits", () => ({ exigerAdminPage: faux.exigerAdminPage }));
 vi.mock("@/modules/tableau-de-bord/queries", () => ({ lireIndicateurs: faux.lireIndicateurs, lireTableauDeBord: faux.lireTableauDeBord }));
 vi.mock("@/lib/reglages", () => ({ lireNomSite: async () => "TEST_site" }));
-vi.mock("@/components/admin/CoqueAdmin", () => ({ CoqueAdmin: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
 import { entreesVisibles, GROUPES, PRINCIPALES } from "@/components/admin/navigation-entrees";
 import { IndicateursSelonDroit } from "@/components/admin/tableau/IndicateursSelonDroit";
@@ -152,12 +151,12 @@ describe("page Indicateurs (C1)", () => {
 });
 
 describe("menu de l'admin (C1, Q1 et Q2)", () => {
-  const cles = (estAdmin: boolean) => entreesVisibles(estAdmin)[0].entrees.map((e) => e.cle);
+  const cles = (estAdmin: boolean) => entreesVisibles(estAdmin ? "admin" : "assistant")[0].entrees.map((e) => e.cle);
 
   it("« Indicateurs » juste après « Tableau de bord », réservé à l'Admin, vers /admin/indicateurs", () => {
     expect(cles(true).slice(0, 2)).toEqual(["tableau", "indicateurs"]);
     const entree = GROUPES[0].entrees.find((e) => e.cle === "indicateurs");
-    expect(entree).toEqual({ cle: "indicateurs", href: "/admin/indicateurs", adminSeulement: true });
+    expect(entree).toEqual({ cle: "indicateurs", href: "/admin/indicateurs", droit: "admin.acceder" });
     expect(cles(false)).not.toContain("indicateurs");
   });
 
@@ -166,7 +165,9 @@ describe("menu de l'admin (C1, Q1 et Q2)", () => {
     expect(fr.Admin.nav.indicateurs).toBe("Indicateurs");
     expect(fr.Admin.taches.titre).toBe("À faire");
     expect(GROUPES[0].entrees.find((e) => e.cle === "taches")?.href).toBe("/admin/taches");
-    expect(cles(false)).toContain("taches");
+    expect(cles(true)).toContain("taches");
+    // C3 (2026-12-03) : menu selon les droits ; la page « À faire » exige admin.acceder, l'Assistant ne la voit plus dans son menu.
+    expect(cles(false)).not.toContain("taches");
     expect(PRINCIPALES).toEqual(["tableau", "commandes", "taches"]);
   });
 });

@@ -23,7 +23,6 @@ import {
 } from "@/modules/promo/liste";
 import { lireCodesPromoAdmin } from "@/modules/promo/queries";
 import type { CodePromo } from "@/modules/promo/types";
-import { CoqueAdmin } from "./CoqueAdmin";
 import { AnnoncesCodesPromo } from "./AnnoncesCodesPromo";
 import { FormulaireCodePromo } from "./FormulaireCodePromo";
 import { ListeCodesPromo } from "./ListeCodesPromo";
@@ -71,7 +70,7 @@ export async function CodesPromoSelonDroit({
   const avecRecherche = Boolean(parametres.q);
 
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="t-h1 uppercase">{t("titre")}</h1>
@@ -172,6 +171,6 @@ export async function CodesPromoSelonDroit({
           </FenetreFormulaire>
         ) : null}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }

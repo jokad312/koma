@@ -1,40 +1,44 @@
 // Entrées de la navigation de l'admin (story 9.10 ; ordre des maquettes depuis 9.16 b, décision Q6) : groupes avec titre, seulement les pages qui existent (chaque story qui crée une page admin ajoute sa ligne ici).
-// « adminSeulement » : l'entrée n'est montrée qu'à l'Admin (la page refuse de toute façon l'Assistant).
+// « droit » : droit exigé par la page (exigerAdminPage) ; l'entrée n'est montrée qu'au rôle qui l'a (C3, décision de Jonathan du 2026-12-03 : le menu de
+// l'Assistant ne propose que les pages qu'il peut ouvrir, aucune entrée qui mène à une 404).
 // L'entrée « taches » mène à la page « À faire » (C1, Q2 : libellé renommé, adresse /admin/taches inchangée).
-export type EntreeNavigation = { cle: string; href: string; adminSeulement?: boolean };
+import { droitAutorise, type Droit } from "@/lib/auth/matrice-droits";
+import type { RoleAuteur } from "@/lib/auth/auteur";
+
+export type EntreeNavigation = { cle: string; href: string; droit: Droit };
 export type GroupeNavigation = { cle: "navigation" | "communaute" | "reglages"; entrees: readonly EntreeNavigation[] };
 
 export const GROUPES: readonly GroupeNavigation[] = [
   {
     cle: "navigation",
     entrees: [
-      { cle: "tableau", href: "/admin" },
+      { cle: "tableau", href: "/admin", droit: "admin.acceder" },
       // Page Indicateurs (C1, Q1) : réservée à l'Admin, comme la page (droits chiffre_affaires.voir et paiements.graphiques).
-      { cle: "indicateurs", href: "/admin/indicateurs", adminSeulement: true },
-      { cle: "commandes", href: "/admin/commandes" },
-      { cle: "taches", href: "/admin/taches" },
-      { cle: "produits", href: "/admin/produits" },
-      { cle: "univers", href: "/admin/univers" },
-      { cle: "utilisateurs", href: "/admin/utilisateurs", adminSeulement: true },
+      { cle: "indicateurs", href: "/admin/indicateurs", droit: "admin.acceder" },
+      { cle: "commandes", href: "/admin/commandes", droit: "commandes.voir" },
+      { cle: "taches", href: "/admin/taches", droit: "admin.acceder" },
+      { cle: "produits", href: "/admin/produits", droit: "produits.modifier" },
+      { cle: "univers", href: "/admin/univers", droit: "produits.modifier" },
+      { cle: "utilisateurs", href: "/admin/utilisateurs", droit: "roles.gerer" },
     ],
   },
   {
     cle: "communaute",
     entrees: [
-      { cle: "evenements", href: "/admin/evenements" },
+      { cle: "evenements", href: "/admin/evenements", droit: "evenements.gerer" },
       // Écran de Scan (story 7.6) : hors du dossier /admin (plein écran sur téléphone), mais réservé à l'administration.
-      { cle: "scan", href: "/scan" },
-      { cle: "galerie", href: "/admin/galerie" },
-      { cle: "blog", href: "/admin/blog" },
-      { cle: "messages", href: "/admin/messages" },
+      { cle: "scan", href: "/scan", droit: "pass.scanner" },
+      { cle: "galerie", href: "/admin/galerie", droit: "galerie.valider" },
+      { cle: "blog", href: "/admin/blog", droit: "blog.gerer" },
+      { cle: "messages", href: "/admin/messages", droit: "messages.traiter" },
     ],
   },
   {
     cle: "reglages",
     entrees: [
-      { cle: "prestataires", href: "/admin/prestataires" },
-      { cle: "codesPromo", href: "/admin/codes-promo" },
-      { cle: "reglages", href: "/admin/reglages" },
+      { cle: "prestataires", href: "/admin/prestataires", droit: "prestataires.gerer" },
+      { cle: "codesPromo", href: "/admin/codes-promo", droit: "codes_promo.gerer" },
+      { cle: "reglages", href: "/admin/reglages", droit: "reglages.modifier" },
     ],
   },
 ];
@@ -47,6 +51,7 @@ export function estCourante(chemin: string, href: string): boolean {
   return href === "/admin" ? chemin === href : chemin === href || chemin.startsWith(`${href}/`);
 }
 
-export function entreesVisibles(estAdmin: boolean): readonly GroupeNavigation[] {
-  return GROUPES.map((g) => ({ ...g, entrees: g.entrees.filter((e) => !e.adminSeulement || estAdmin) }));
+// Groupe sans entrée visible : retiré (pas de titre de groupe seul).
+export function entreesVisibles(role: RoleAuteur): readonly GroupeNavigation[] {
+  return GROUPES.map((g) => ({ ...g, entrees: g.entrees.filter((e) => droitAutorise(role, e.droit)) })).filter((g) => g.entrees.length > 0);
 }

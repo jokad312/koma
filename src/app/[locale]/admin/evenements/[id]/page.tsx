@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Panneau } from "@/components/admin/ui/Panneau";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { FormulaireEvenement } from "@/components/admin/FormulaireEvenement";
 import { PublicationEvenement } from "@/components/admin/PublicationEvenement";
 import { SectionAlertes } from "@/components/admin/SectionAlertes";
@@ -114,7 +113,7 @@ async function EvenementSelonDroit({
   }
   if (lecture && !evenement) notFound();
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         {/* Story 9.16 (étape 8) : la fiche reste une page (publication, alertes, bénévoles, verrou, candidatures, galerie et formulaire : trop pour la
             fenêtre de 670 px) ; chaque partie prend l'apparence du panneau de l'admin. */}
@@ -142,7 +141,7 @@ async function EvenementSelonDroit({
           <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
         )}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

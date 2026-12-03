@@ -19,7 +19,6 @@ vi.mock("@/i18n/navigation", () => ({
 vi.mock("@/lib/auth/droits", () => ({ exigerAdminPage: faux.exigerAdminPage }));
 vi.mock("@/modules/promo/queries", () => ({ lireCodesPromoAdmin: faux.lire }));
 vi.mock("@/modules/promo/actions", () => ({ creerCodePromoAction: vi.fn(), modifierCodePromoAction: faux.modifier, changerEtatCodePromoAction: vi.fn() }));
-vi.mock("@/components/admin/CoqueAdmin", () => ({ CoqueAdmin: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 // Vrais messages, formatés par next-intl (pluriels ICU compris).
 vi.mock("next-intl/server", () => ({
   getTranslations: async (espace: string) => (await import("next-intl")).createTranslator({ locale: "fr", messages: fr, namespace: espace as "Admin.codesPromo" }),

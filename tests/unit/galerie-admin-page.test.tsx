@@ -33,7 +33,6 @@ vi.mock("@/modules/communaute/admin-actions", () => ({
 // Envoi du fichier : aucun réseau dans les tests, l'envoi se termine tout de suite.
 vi.mock("@/lib/supabase/envoi-tus", () => ({ demarrerEnvoiTus: async () => ({ terminer: Promise.resolve() }) }));
 vi.mock("@/lib/env", () => ({ lireEnvPublique: () => ({ NEXT_PUBLIC_SUPABASE_URL: "https://TEST.invalid", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "TEST_cle" }) }));
-vi.mock("@/components/admin/CoqueAdmin", () => ({ CoqueAdmin: ({ children }: { children: React.ReactNode }) => <div data-coque-admin="">{children}</div> }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async (espace: string) => (await import("next-intl")).createTranslator({ locale: "fr", messages: fr, namespace: espace as "Admin.galerie" }),
 }));

@@ -12,9 +12,12 @@ import { Dialogue } from "@/components/ui/Dialogue";
 
 import { entreesVisibles, estCourante, PRINCIPALES } from "./navigation-entrees";
 import { Nombre } from "@/components/ui/Nombre";
+import { useCompteurMessages } from "./useCompteurMessages";
+import { droitAutorise } from "@/lib/auth/matrice-droits";
+import type { RoleAuteur } from "@/lib/auth/auteur";
 
-// « Voir le site » : un vrai lien (rechargement complet), pas une navigation interne. La mise en page de l'admin (9.10) masque l'en-tête du site
-// tant que la coque admin est dans la page ; après une navigation interne, Next.js garde la page admin cachée en mémoire et l'en-tête resterait masqué.
+// « Voir le site » : un vrai lien (rechargement complet), pas une navigation interne (comportement gardé tel quel). Depuis C3, la page admin que
+// Next.js garde cachée en mémoire ne masque plus l'en-tête du site (globals.css ne réagit qu'à une coque visible).
 // Adresse : accueil public avec ?vue=site, que le proxy n'aiguille pas vers l'admin (story 9.12).
 function adresseVoirLeSite(locale: string) {
   return `/${locale}?vue=site`;
@@ -30,14 +33,15 @@ const GLYPHE_MENU = "☰";
 //    reste, « Voir le site », le thème, la langue et la déconnexion.
 // Chaque lien n'existe qu'une fois dans le DOM : les groupes sont aplatis en dessous de lg (display: contents) et les entrées qui ne sont pas principales y sont masquées.
 // L'encart « Besoin d'aide ? » est retiré (Q7) : « Aide » et « Voir le site » sont dans le menu du profil (BandeauAdmin).
-// compteurMessages : nombre de messages « nouveau » ; null (lecture impossible) ou 0 : aucun compteur affiché.
-export function NavigationAdmin({ compteurMessages = null, nomSite, estAdmin = false }: { compteurMessages?: number | null; nomSite: string; estAdmin?: boolean }) {
+// compteurMessages : nombre de messages « nouveau » ; null (lecture impossible ou pas le droit de lire les messages) ou 0 : aucun compteur affiché.
+// role : rôle lu en base par le layout ; il choisit les entrées (droit de chaque page) et la relecture du compteur (droit messages.traiter, C3).
+export function NavigationAdmin({ compteurMessages = null, nomSite, role }: { compteurMessages?: number | null; nomSite: string; role: RoleAuteur }) {
   const t = useTranslations("Admin.nav");
   const locale = useLocale();
   const chemin = usePathname();
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
-  const groupes = entreesVisibles(estAdmin);
+  const groupes = entreesVisibles(role);
   const toutes = groupes.flatMap((g) => g.entrees);
 
   // Toute navigation ferme le panneau : la coque n'est pas remontée entre deux pages admin.
@@ -57,7 +61,9 @@ export function NavigationAdmin({ compteurMessages = null, nomSite, estAdmin = f
     return () => mq.removeEventListener("change", surChangement);
   }, [ouvert]);
 
-  const compteur = compteurMessages && compteurMessages > 0 ? compteurMessages : null;
+  // Relu après chaque changement de page (C3) : la coquille est rendue une seule fois par le layout admin.
+  const compteurLu = useCompteurMessages(compteurMessages, droitAutorise(role, "messages.traiter"));
+  const compteur = compteurLu && compteurLu > 0 ? compteurLu : null;
   const entreeCourante = toutes.find(({ href }) => estCourante(chemin, href));
   const courantDansPlus = entreeCourante !== undefined && !PRINCIPALES.includes(entreeCourante.cle);
 

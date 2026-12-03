@@ -44,6 +44,8 @@ jobs:
       # Statuts HTTP réels (404 des pages et fiches inconnues) sur le build de production servi par next start.
       - run: npm run test:e2e:prod
       - run: npx playwright install --with-deps chromium
+      # C3 : navigation sur le build de production (next start) ; le défaut de l'« écran noir » n'existe pas en next dev.
+      - run: npm run test:e2e:navigation
       - run: npm run test:e2e
       # Captures voulues par les e2e (test-results/captures/), publiées même quand tout passe, gardées 7 jours.
       - if: always()

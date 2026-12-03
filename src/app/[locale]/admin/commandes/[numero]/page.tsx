@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { DetailCommandeAdmin } from "@/components/admin/DetailCommandeAdmin";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
@@ -32,16 +31,16 @@ async function DetailSelonDroit({ locale, numero }: { locale: Locale; numero: st
   } catch {
     console.error("[commande] lecture admin du détail impossible");
     return (
-      <CoqueAdmin>
+      <>
         <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
-      </CoqueAdmin>
+      </>
     );
   }
   if (!commande) notFound();
   return (
-    <CoqueAdmin>
+    <>
       <DetailCommandeAdmin commande={commande} locale={locale} numeroWhatsappAbsent={(await lireNumeroWhatsappOuNull()) === null} />
-    </CoqueAdmin>
+    </>
   );
 }
 

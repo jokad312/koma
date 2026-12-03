@@ -10,7 +10,6 @@ import { GraphiqueBarres } from "@/components/admin/tableau/GraphiqueBarres";
 import { GraphiqueJours } from "@/components/admin/tableau/GraphiqueJours";
 import { ApercuIndicateurs } from "@/components/admin/tableau/Indicateurs";
 import { PerformanceJour } from "@/components/admin/tableau/PerformanceJour";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { CarteChiffre } from "@/components/admin/ui/CarteChiffre";
 import { Panneau } from "@/components/admin/ui/Panneau";
 import { MessageEtat } from "@/components/ui/MessageEtat";
@@ -70,7 +69,7 @@ async function TableauSelonDroit({ locale, recherche }: { locale: Locale; recher
   const titreSection = "t-label text-[24px] leading-8";
 
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-4">
         {/* Le nom de la page est écrit dans la barre du haut (maquette) ; le titre de niveau 1 reste pour les lecteurs d'écran. */}
         <h1 className="sr-only">{t("titre")}</h1>
@@ -153,7 +152,7 @@ async function TableauSelonDroit({ locale, recherche }: { locale: Locale; recher
           )}
         </section>
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

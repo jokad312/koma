@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Panneau } from "@/components/admin/ui/Panneau";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ListeMessages } from "@/components/admin/ListeMessages";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
@@ -43,7 +42,7 @@ async function MessagesSelonDroit({ locale }: { locale: Locale }) {
     console.error("[admin] lecture des messages impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         <p className="t-body text-text-secondary">{t("intro")}</p>
@@ -56,7 +55,7 @@ async function MessagesSelonDroit({ locale }: { locale: Locale }) {
           <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
         )}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

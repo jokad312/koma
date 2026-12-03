@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { lireSessionVerifiee } from "@/lib/auth/compte";
-import { lireRole } from "@/lib/auth/droits";
+import { droitAutorise } from "@/lib/auth/matrice-droits";
+import type { RoleAuteur } from "@/lib/auth/auteur";
 import { lireNomSite, lireNumeroWhatsappOuNull } from "@/lib/reglages";
 import { lienWhatsapp } from "@/lib/vitrine/whatsapp";
 import { creerClientService } from "@/lib/supabase/service";
@@ -24,12 +25,13 @@ export function masquerEmail(email: string): string {
   return `${email.slice(0, Math.min(2, arobase))}***${email.slice(arobase)}`;
 }
 
-// Compte connecté tel que le bandeau l'affiche : nom des métadonnées de connexion, sinon email masqué ; rôle lu en base. Toute lecture impossible : null (pas de nom inventé).
-async function lireUtilisateurBandeau(): Promise<UtilisateurBandeau | null> {
+// Compte connecté tel que le bandeau l'affiche : nom des métadonnées de connexion, sinon email masqué ; rôle lu en base par le layout (C3 : le même rôle
+// choisit le menu et le libellé du bandeau, sans seconde lecture). Toute lecture impossible : null (pas de nom inventé).
+async function lireUtilisateurBandeau(role: RoleAuteur): Promise<UtilisateurBandeau | null> {
   try {
     const session = await lireSessionVerifiee();
     if (!session) return null;
-    const [role, utilisateur] = await Promise.all([lireRole(session.compteId), creerClientService().auth.admin.getUserById(session.compteId)]);
+    const utilisateur = await creerClientService().auth.admin.getUserById(session.compteId);
     const meta = utilisateur.data.user?.user_metadata as { full_name?: unknown; name?: unknown } | undefined;
     const nom = [meta?.full_name, meta?.name].find((n): n is string => typeof n === "string" && n.trim().length > 0)?.trim();
     const affichage = nom ?? masquerEmail(utilisateur.data.user?.email ?? "");
@@ -42,18 +44,19 @@ async function lireUtilisateurBandeau(): Promise<UtilisateurBandeau | null> {
 }
 
 // Coquille de l'admin (story 9.10, cadre A des maquettes depuis 9.16 b) : disposition en « L » à partir de 1024 px (menu latéral fixe de 240 px à gauche et
-// barre du haut au-dessus du contenu), barre du bas en dessous. Aucun motif manga. Rendue par chaque page seulement après la vérification du droit (le visiteur
-// ou le Compte sans droit ne voit jamais la navigation). L'en-tête et le pied du site sont masqués par le CSS tant que « data-coque-admin » est présent
-// (globals.css). Le compteur de messages à traiter est lu par le client service ; en cas d'erreur, pas de compteur (jamais un faux zéro). Le numéro WhatsApp
+// barre du haut au-dessus du contenu), barre du bas en dessous. Aucun motif manga. Rendue une seule fois par le layout admin (C3), seulement pour un rôle de
+// l'espace admin (Admin ou Assistant, lu en base par le layout et passé ici) : le visiteur ou le Compte sans rôle ne voit jamais la navigation ; chaque page
+// vérifie en plus son propre droit. L'en-tête et le pied du site sont masqués par le CSS tant que « data-coque-admin » est présent (globals.css).
+// Le compteur de messages à traiter n'est lu (client service) que pour le rôle qui a le droit de lire les messages (messages.traiter, C3) : sinon aucune
+// lecture en base et aucun compteur ; en cas d'erreur, pas de compteur (jamais un faux zéro). Le numéro WhatsApp
 // des réglages (lecture existante, sans erreur bloquante) sert au lien de la fenêtre « Aide » du menu du profil ; sans numéro, pas de lien.
-export async function CoqueAdmin({ children }: { children: ReactNode }) {
+export async function CoqueAdmin({ children, role }: { children: ReactNode; role: RoleAuteur }) {
   const [compteurMessages, nomSite, utilisateur, numeroWhatsapp] = await Promise.all([
-    compterMessagesNouveaux(),
+    droitAutorise(role, "messages.traiter") ? compterMessagesNouveaux() : Promise.resolve(null),
     lireNomSite(),
-    lireUtilisateurBandeau(),
+    lireUtilisateurBandeau(role),
     lireNumeroWhatsappOuNull(),
   ]);
-  const estAdmin = utilisateur?.role === "admin";
   const t = await getTranslations("Admin.nav");
   return (
     <div data-coque-admin="" className="min-h-dvh bg-admin-fond">
@@ -64,9 +67,9 @@ export async function CoqueAdmin({ children }: { children: ReactNode }) {
       >
         {t("evitement")}
       </a>
-      <NavigationAdmin compteurMessages={compteurMessages} nomSite={nomSite} estAdmin={estAdmin} />
+      <NavigationAdmin compteurMessages={compteurMessages} nomSite={nomSite} role={role} />
       <div className="min-w-0 lg:pl-60">
-        <BandeauAdmin utilisateur={utilisateur} estAdmin={estAdmin} lienAide={lienWhatsapp(numeroWhatsapp)} />
+        <BandeauAdmin utilisateur={utilisateur} role={role} lienAide={lienWhatsapp(numeroWhatsapp)} />
         <div id="contenu-admin" tabIndex={-1} className="px-marge py-6 pb-24 outline-none lg:pb-10">
           <GardeHydratation>{children}</GardeHydratation>
         </div>

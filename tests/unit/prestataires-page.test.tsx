@@ -35,7 +35,6 @@ vi.mock("@/modules/paiement/actions", () => ({
   confirmerCoupleAction: vi.fn(),
   retirerCoupleAction: vi.fn(),
 }));
-vi.mock("@/components/admin/CoqueAdmin", () => ({ CoqueAdmin: ({ children }: { children: React.ReactNode }) => <div data-coque-admin="">{children}</div> }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async (espace: string) => (await import("next-intl")).createTranslator({ locale: "fr", messages: fr, namespace: espace as "Admin.prestataires" }),
 }));

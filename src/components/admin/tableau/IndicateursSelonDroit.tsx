@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { TitreFocus } from "@/components/admin/ui/TitreFocus";
 import type { Locale } from "@/i18n/routing";
 import { exigerAdminPage } from "@/lib/auth/droits";
@@ -21,11 +20,11 @@ export async function IndicateursSelonDroit({ locale }: { locale: Locale }) {
   const donnees = await lireIndicateurs({ auteur, maintenant });
 
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <TitreFocus className="t-h1 uppercase">{t("indicateurs.titre")}</TitreFocus>
         <Indicateurs donnees={donnees} maintenant={maintenant} />
       </div>
-    </CoqueAdmin>
+    </>
   );
 }

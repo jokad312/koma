@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ArticleLectureSeule } from "@/components/admin/ArticleLectureSeule";
 import { FormulaireArticle } from "@/components/admin/FormulaireArticle";
 import { FenetreFormulaire } from "@/components/admin/ui/FenetreFormulaire";
@@ -69,7 +68,7 @@ async function ArticleSelonDroit({
   }
   if (lecture && !article) notFound();
   return (
-    <CoqueAdmin>
+    <>
       {/* Story 9.16 h (Q23) : la page reste sur sa route, dessinée en fenêtre (maquette 06) ; Échap et la croix ramènent à la liste. */}
       {/* Le menu STATUT (publication, dépublication, archivage, restauration) est dans la fenêtre, après l'image (DA6). */}
       {/* Point 3 (2026-11-21) : l'Assistant voit l'article en lecture seule (l'écriture du blog est réservée à l'Admin en base). */}
@@ -99,7 +98,7 @@ async function ArticleSelonDroit({
           )}
         </div>
       </FenetreFormulaire>
-    </CoqueAdmin>
+    </>
   );
 }
 
