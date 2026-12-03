@@ -11,7 +11,7 @@ import { demarrerEnvoiBunny } from "@/lib/bunny/envoi-tus-navigateur";
 import { annulerEnvoiVideo, demanderEnvoiVideo, finaliserVideo, supprimerVideo, verifierVideo } from "@/modules/accueil/heros-actions";
 import { TYPES_VIDEO_HEROS, VIDEO_HEROS_TAILLE_MAX } from "@/modules/accueil/heros-types";
 import type { EnvoiTus } from "@/lib/supabase/envoi-tus";
-import { CLASSE_CHAMP } from "../ChampTexte";
+import { ChampFichier } from "../ui/ChampFichier";
 
 type Phase = "repos" | "envoi" | "finalisation";
 // Vérification : l'état vient toujours de l'API de Bunny et du fichier réel, jamais d'une supposition.
@@ -20,6 +20,8 @@ type Verification = "aucune" | "en_cours" | "prete" | "erreur";
 const INTERVALLE_MS = 5000;
 // Au-delà, la vérification automatique s'arrête (le bouton « Vérifier maintenant » reste).
 const ESSAIS_MAX = 120;
+// Erreurs qui portent sur le fichier choisi : affichées sous le champ et reliées à lui (C2-d) ; les autres restent sous le formulaire.
+const ERREURS_FICHIER = new Set(["fichier_manquant", "type_invalide", "fichier_trop_lourd"]);
 
 // Vidéo du héros : autorisation signée par le serveur, envoi TUS direct vers la bibliothèque Bunny publique (progression en texte, reprise,
 // annulation), puis vérification de l'encodage et du fichier. La vidéo n'est montrée au public qu'une fois vérifiée.
@@ -33,14 +35,14 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
   const [reprise, setReprise] = useState(false);
   const [verification, setVerification] = useState<Verification>(prete ? "prete" : videoId ? "en_cours" : "aucune");
   const [encodage, setEncodage] = useState<number | null>(null);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreur, setErreurAffichee] = useState<{ texte: string; fichier: boolean } | null>(null);
   const [erreurVerif, setErreurVerif] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   // Incrémenté par « Vérifier maintenant » : relance la vérification automatique même si l'état n'a pas changé.
   const [relance, setRelance] = useState(0);
-  // C2-c : un fichier choisi mais pas encore envoyé est signalé au garde de la page.
-  const [fichierChoisi, setFichierChoisi] = useState(false);
-  useSignalerModification(fichierChoisi);
+  // C2-c : un fichier choisi mais pas encore envoyé est signalé au garde de la page. C2-d : son nom est affiché sous le bouton « Choisir une vidéo ».
+  const [nomFichier, setNomFichier] = useState<string | null>(null);
+  useSignalerModification(nomFichier !== null);
   const envoi = useRef<EnvoiTus | null>(null);
   const idVideoEnCours = useRef<string | null>(null);
   const annule = useRef(false);
@@ -49,6 +51,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
   const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const texteErreur = useCallback((code: string) => (t.has(`erreurs.${code}`) ? t(`erreurs.${code}`) : t("erreurs.generique")), [t]);
+  const setErreur = (code: string | null) => setErreurAffichee(code === null ? null : { texte: texteErreur(code), fichier: ERREURS_FICHIER.has(code) });
 
   const verifier = useCallback(async () => {
     try {
@@ -98,9 +101,9 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
     setErreur(null);
     setMessage(null);
     const fichier = refFichier.current?.files?.[0];
-    if (!fichier) return setErreur(texteErreur("fichier_manquant"));
-    if (!(TYPES_VIDEO_HEROS as readonly string[]).includes(fichier.type)) return setErreur(texteErreur("type_invalide"));
-    if (fichier.size > VIDEO_HEROS_TAILLE_MAX) return setErreur(texteErreur("fichier_trop_lourd"));
+    if (!fichier) return setErreur("fichier_manquant");
+    if (!(TYPES_VIDEO_HEROS as readonly string[]).includes(fichier.type)) return setErreur("type_invalide");
+    if (fichier.size > VIDEO_HEROS_TAILLE_MAX) return setErreur("fichier_trop_lourd");
 
     enVol.current = true;
     annule.current = false;
@@ -109,7 +112,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
     setPhase("envoi");
     try {
       const autorisation = await demanderEnvoiVideo({ type: fichier.type, taille: fichier.size });
-      if (autorisation.statut === "erreur") return setErreur(texteErreur(autorisation.erreur));
+      if (autorisation.statut === "erreur") return setErreur(autorisation.erreur);
       const { envoi: signe } = autorisation;
       idVideoEnCours.current = signe.videoId;
       if (annule.current) {
@@ -136,7 +139,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
         await env.terminer;
       } catch {
         if (!annule.current) {
-          setErreur(texteErreur("envoi_echec"));
+          setErreur("envoi_echec");
           await annulerEnvoiVideo({ videoId: signe.videoId });
         }
         return;
@@ -146,11 +149,11 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
       setPhase("finalisation");
       const fini = await finaliserVideo({ videoId: signe.videoId });
       if (fini.statut === "erreur") {
-        setErreur(texteErreur(fini.erreur));
+        setErreur(fini.erreur);
         return;
       }
       setMessage(t("video.envoyee"));
-      setFichierChoisi(false);
+      setNomFichier(null);
       if (refFichier.current) refFichier.current.value = "";
       essais.current = 0;
       setEncodage(null);
@@ -158,7 +161,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
       setVerification("en_cours");
       router.refresh();
     } catch {
-      setErreur(texteErreur("generique"));
+      setErreur("generique");
     } finally {
       envoi.current = null;
       idVideoEnCours.current = null;
@@ -189,13 +192,13 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
     setMessage(null);
     try {
       const r = await supprimerVideo();
-      if (r.statut === "erreur") return setErreur(texteErreur(r.erreur));
+      if (r.statut === "erreur") return setErreur(r.erreur);
       setVerification("aucune");
       setErreurVerif(null);
       setMessage(t("video.retiree"));
       router.refresh();
     } catch {
-      setErreur(texteErreur("generique"));
+      setErreur("generique");
     } finally {
       enVol.current = false;
     }
@@ -214,7 +217,7 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
 
   return (
     <section aria-labelledby={`${base}-titre`} className="flex max-w-2xl flex-col gap-4">
-      <h3 id={`${base}-titre`} className="t-h3">
+      <h3 id={`${base}-titre`} className="t-label">
         {t("video.titre")}
       </h3>
       <p className="t-small text-text-secondary">{t("video.intro")}</p>
@@ -247,18 +250,25 @@ export function VideoHerosAdmin({ videoId, prete, bunnyConfigure }: { videoId: s
         <p id={`${idFichier}-aide`} className="t-small text-text-secondary">
           {t("video.fichier.aide")}
         </p>
-        <input
-          ref={refFichier}
+        <ChampFichier
+          refChamp={refFichier}
           id={idFichier}
           name="video"
-          type="file"
           accept="video/mp4,video/quicktime,video/webm"
-          onChange={(e) => setFichierChoisi((e.target.files?.length ?? 0) > 0)}
-          disabled={occupe}
-          aria-describedby={`${idFichier}-aide`}
-          className={CLASSE_CHAMP}
+          bouton={t("video.fichier.choisir")}
+          texteChoisi={(nom) => t("video.fichier.choisie", { nom })}
+          texteAucun={t("video.fichier.aucune")}
+          aide={`${idFichier}-aide`}
+          nom={nomFichier}
+          surChoix={(nom) => {
+            setNomFichier(nom);
+            // Un nouveau choix efface l'erreur qui portait sur le fichier précédent.
+            if (erreur?.fichier) setErreurAffichee(null);
+          }}
+          desactive={occupe}
+          erreur={erreur?.fichier ? erreur.texte : null}
         />
-        {erreur ? <MessageEtat type="erreur">{erreur}</MessageEtat> : null}
+        {erreur && !erreur.fichier ? <MessageEtat type="erreur">{erreur.texte}</MessageEtat> : null}
         <div className="flex flex-wrap items-center gap-3">
           <Bouton type="submit" enCours={occupe}>
             {videoId || verification !== "aucune" ? t("video.remplacer") : t("video.envoyer")}

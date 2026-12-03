@@ -12,7 +12,8 @@ import { lireEnvPublique } from "@/lib/env";
 import { demarrerEnvoiTus, type EnvoiTus } from "@/lib/supabase/envoi-tus";
 import { annulerEnvoiRepli, demanderEnvoiRepli, finaliserRepli, modifierAltRepli } from "@/modules/accueil/heros-actions";
 import { FORMATS_PHOTO, PHOTO_TAILLE_MAX } from "@/modules/catalogue/types";
-import { ChampTexte, CLASSE_CHAMP } from "../ChampTexte";
+import { ChampTexte } from "../ChampTexte";
+import { ChampFichier } from "../ui/ChampFichier";
 
 type Phase = "repos" | "envoi" | "traitement";
 type ErreurRepli = { code: string; champ: "fichier" | "alt_fr" | "alt_en" | null };
@@ -29,8 +30,9 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
   const [altFr, setAltFr] = useState(altFrActuel ?? "");
   // C2-c : texte enregistré et fichier choisi mais pas encore enregistré ; l'un ou l'autre est signalé au garde de la page.
   const [altEnregistre, setAltEnregistre] = useState(altFrActuel ?? "");
-  const [fichierChoisi, setFichierChoisi] = useState(false);
-  useSignalerModification(fichierChoisi || altFr !== altEnregistre);
+  // C2-d : le nom du fichier choisi est affiché sous le bouton « Choisir une photo ».
+  const [nomFichier, setNomFichier] = useState<string | null>(null);
+  useSignalerModification(nomFichier !== null || altFr !== altEnregistre);
   // Texte anglais sans champ (site en français uniquement) : il repart tel quel seulement quand l'image ne change pas (correction des textes) ;
   // une nouvelle image envoie un anglais vide et le serveur y copie le nouveau texte français (Q5 : copie à la création).
   const [altEn] = useState(altEnActuel ?? "");
@@ -107,7 +109,7 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
       if (fini.statut === "erreur") return setErreur({ code: fini.erreur, champ: champDe(fini.erreur) });
       setMessage(t("repli.succes"));
       setAltEnregistre(altFr);
-      setFichierChoisi(false);
+      setNomFichier(null);
       if (refFichier.current) refFichier.current.value = "";
       router.refresh();
     } catch {
@@ -162,7 +164,7 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
 
   return (
     <section aria-labelledby={`${base}-titre`} className="flex max-w-2xl flex-col gap-4">
-      <h3 id={`${base}-titre`} className="t-h3">
+      <h3 id={`${base}-titre`} className="t-label">
         {t("repli.titre")}
       </h3>
       <p className="t-small text-text-secondary">{t("repli.intro")}</p>
@@ -184,23 +186,24 @@ export function RepliHeros({ url, altFr: altFrActuel, altEn: altEnActuel }: Prop
           <p id={`${idFichier}-aide`} className="t-small text-text-secondary">
             {t("repli.fichier.aide")}
           </p>
-          <input
-            ref={refFichier}
+          <ChampFichier
+            refChamp={refFichier}
             id={idFichier}
             name="fichier"
-            type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setFichierChoisi((e.target.files?.length ?? 0) > 0)}
-            disabled={occupe}
-            aria-invalid={erreurFichier ? true : undefined}
-            aria-describedby={`${idFichier}-aide${erreurFichier ? ` ${idFichier}-erreur` : ""}`}
-            className={CLASSE_CHAMP}
+            bouton={t("repli.fichier.choisir")}
+            texteChoisi={(nom) => t("repli.fichier.choisie", { nom })}
+            texteAucun={t("repli.fichier.aucune")}
+            aide={`${idFichier}-aide`}
+            nom={nomFichier}
+            surChoix={(nom) => {
+              setNomFichier(nom);
+              // Un nouveau choix efface l'erreur qui portait sur le fichier précédent.
+              if (erreur?.champ === "fichier") setErreur(null);
+            }}
+            desactive={occupe}
+            erreur={erreurFichier}
           />
-          {erreurFichier ? (
-            <p id={`${idFichier}-erreur`} className="t-small text-danger">
-              {erreurFichier}
-            </p>
-          ) : null}
         </div>
         <ChampTexte id={`${base}-alt-fr`} name="alt_fr" libelle={t("repli.altFr.libelle")} aide={t("repli.altFr.aide")} valeur={altFr} onChange={setAltFr} erreur={erreurDe("alt_fr") ?? erreurDe("alt_en")} />
         <div className="flex flex-wrap items-center gap-3">

@@ -85,7 +85,7 @@ describe("héros sous le garde de la page Réglages", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Cosplay vedette" }), COSPLAYS[1].id);
     expect(quitter()).toBe(true);
     expect(confirmer).toHaveBeenCalledWith("TEST_ quitter ?");
-    await user.click(screen.getByRole("button", { name: "Enregistrer la vedette" }));
+    await user.click(screen.getByRole("button", { name: "Enregistrer le Cosplay vedette" }));
     expect(await screen.findByText("Cosplay vedette enregistré.")).toBeTruthy();
     // Le garde se désarme au rendu suivant (effet React) : attendre qu'il soit levé.
     await vi.waitFor(() => expect(quitter()).toBe(false));
@@ -163,5 +163,132 @@ describe("héros sous le garde de la page Réglages", () => {
     confirmer.mockClear();
     expect(quitter()).toBe(false);
     expect(confirmer).not.toHaveBeenCalled();
+  });
+});
+
+// C2-d : panneau « Accueil » harmonisé avec les réglages (champ fichier français, ligne du Cosplay vedette, un seul bouton rouge par éditeur).
+describe("héros : apparence des réglages (C2-d)", () => {
+  const rouges = (racine: HTMLElement) => [...racine.querySelectorAll("button")].filter((b) => b.className.split(" ").includes("bg-primary"));
+
+  it("vidéo et photo : bouton « Choisir … », « Aucune … choisie » au départ, nom du fichier affiché et annoncé après le choix ; aucun champ natif visible", async () => {
+    const user = userEvent.setup();
+    page();
+    expect(screen.getByText("Aucune vidéo choisie")).toBeTruthy();
+    expect(screen.getByText("Aucune photo choisie")).toBeTruthy();
+    const video = screen.getByLabelText("Fichier vidéo") as HTMLInputElement;
+    const photo = screen.getByLabelText("Fichier de la photo") as HTMLInputElement;
+    for (const [champ, bouton] of [
+      [video, "Choisir une vidéo"],
+      [photo, "Choisir une photo"],
+    ] as const) {
+      expect(champ.type).toBe("file");
+      expect(champ.className).toContain("sr-only");
+      expect(screen.getByText(bouton).getAttribute("for")).toBe(champ.id);
+    }
+    expect(video.accept).toBe("video/mp4,video/quicktime,video/webm");
+    expect(photo.accept).toBe("image/jpeg,image/png,image/webp");
+
+    await user.upload(video, new File(["x"], "TEST_heros.mp4", { type: "video/mp4" }));
+    const nomVideo = screen.getByText("Vidéo choisie : TEST_heros.mp4");
+    expect(video.getAttribute("aria-describedby")?.split(" ")).toContain(nomVideo.id);
+    expect(screen.queryByText("Aucune vidéo choisie")).toBeNull();
+
+    await user.upload(photo, new File(["x"], "TEST_repli.webp", { type: "image/webp" }));
+    const nomPhoto = screen.getByText("Photo choisie : TEST_repli.webp");
+    expect(photo.getAttribute("aria-describedby")?.split(" ")).toContain(nomPhoto.id);
+  });
+
+  it("envoi sans fichier : erreur affichée sous le champ, reliée et marquée invalide", async () => {
+    const user = userEvent.setup();
+    page();
+    await user.click(screen.getByRole("button", { name: "Envoyer la vidéo" }));
+    const video = screen.getByLabelText("Fichier vidéo");
+    const erreur = screen.getByText("Choisis un fichier à envoyer.");
+    expect(video.getAttribute("aria-invalid")).toBe("true");
+    expect(video.getAttribute("aria-describedby")?.split(" ")[0]).toBe(erreur.id);
+
+    await user.click(screen.getByRole("button", { name: "Remplacer la photo" }));
+    const photo = screen.getByLabelText("Fichier de la photo");
+    expect(photo.getAttribute("aria-invalid")).toBe("true");
+    const idErreurPhoto = photo.getAttribute("aria-describedby")?.split(" ")[0] ?? "";
+    expect(document.getElementById(idErreurPhoto)?.textContent).toBe("Choisis un fichier à envoyer.");
+  });
+
+  it("vidéo : erreur de fichier puis choix d'un nouveau fichier : erreur effacée, champ plus invalide", async () => {
+    const user = userEvent.setup();
+    page();
+    await user.click(screen.getByRole("button", { name: "Envoyer la vidéo" }));
+    const video = screen.getByLabelText("Fichier vidéo");
+    expect(video.getAttribute("aria-invalid")).toBe("true");
+    await user.upload(video, new File(["x"], "TEST_.mp4", { type: "video/mp4" }));
+    expect(video.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.queryByText("Choisis un fichier à envoyer.")).toBeNull();
+  });
+
+  it("photo : erreur de fichier puis choix d'un nouveau fichier : erreur effacée, champ plus invalide", async () => {
+    const user = userEvent.setup();
+    page();
+    await user.click(screen.getByRole("button", { name: "Remplacer la photo" }));
+    const photo = screen.getByLabelText("Fichier de la photo");
+    expect(photo.getAttribute("aria-invalid")).toBe("true");
+    await user.upload(photo, new File(["x"], "TEST_.webp", { type: "image/webp" }));
+    expect(photo.getAttribute("aria-invalid")).toBeNull();
+    expect(screen.queryByText("Choisis un fichier à envoyer.")).toBeNull();
+  });
+
+  it("vidéo : échec de l'envoi (erreur hors fichier) : message sous le formulaire, champ non invalide et non relié au message", async () => {
+    faux.demanderEnvoiVideo.mockResolvedValue({ statut: "succes", envoi: { videoId: "TEST_video" } });
+    const rejet = Promise.reject(new Error("TEST_ échec"));
+    rejet.catch(() => {});
+    faux.demarrerEnvoiBunny.mockResolvedValue({ terminer: rejet, annuler: vi.fn() });
+    const user = userEvent.setup();
+    page();
+    const video = screen.getByLabelText("Fichier vidéo");
+    await user.upload(video, new File(["x"], "TEST_.mp4", { type: "video/mp4" }));
+    await user.click(screen.getByRole("button", { name: "Envoyer la vidéo" }));
+    const message = await screen.findByText("L'envoi a échoué. Réessaie.");
+    expect(video.getAttribute("aria-invalid")).toBeNull();
+    const decrit = video.getAttribute("aria-describedby")?.split(" ") ?? [];
+    for (let e: HTMLElement | null = message; e; e = e.parentElement) if (e.id) expect(decrit).not.toContain(e.id);
+  });
+
+  it("Cosplay vedette : erreur reliée à la liste et liste marquée invalide", async () => {
+    faux.choisirVedette.mockResolvedValue({ statut: "erreur", erreur: "vedette_invalide" });
+    const user = userEvent.setup();
+    page();
+    await user.click(screen.getByRole("button", { name: "Enregistrer le Cosplay vedette" }));
+    const message = await screen.findByText("Ce cosplay n'est pas publié. Choisis un cosplay publié.");
+    const liste = screen.getByRole("combobox", { name: "Cosplay vedette" });
+    expect(liste.getAttribute("aria-invalid")).toBe("true");
+    const idErreur = liste.getAttribute("aria-describedby")?.split(" ")[0] ?? "";
+    expect(document.getElementById(idErreur)?.contains(message)).toBe(true);
+  });
+
+  it("Cosplay vedette : libellé visible une seule fois, liste au style des champs, bouton discret « Enregistrer » au nom accessible précis", () => {
+    page();
+    expect(screen.getAllByText("Cosplay vedette")).toHaveLength(1);
+    expect(screen.queryByRole("heading", { name: "Cosplay vedette" })).toBeNull();
+    const liste = screen.getByRole("combobox", { name: "Cosplay vedette" });
+    for (const c of ["appearance-none", "rounded-md", "border-border-field", "bg-surface", "t-body", "min-h-touch"]) expect(liste.className.split(" ")).toContain(c);
+    // Chevron décoratif, caché aux lecteurs d'écran.
+    const chevron = liste.parentElement?.querySelector("svg");
+    expect(chevron?.getAttribute("aria-hidden")).toBe("true");
+    const bouton = screen.getByRole("button", { name: "Enregistrer le Cosplay vedette" });
+    expect(bouton.textContent).toBe("Enregistrer");
+    expect(bouton.className.split(" ")).not.toContain("bg-primary");
+    expect(bouton.className.split(" ")).toContain("border-border-field");
+  });
+
+  it("un seul bouton rouge dans la vidéo et dans la photo ; aucun pour le Cosplay vedette", () => {
+    const { container } = page();
+    const [video, photo] = [...container.querySelectorAll("section")];
+    expect(rouges(video).map((b) => b.textContent)).toEqual(["Envoyer la vidéo"]);
+    expect(rouges(photo).map((b) => b.textContent)).toEqual(["Remplacer la photo"]);
+    expect(rouges(container as HTMLElement)).toHaveLength(2);
+  });
+
+  it("titres « Vidéo du héros » et « Photo de repli » au style de « Tranches de prix »", () => {
+    page();
+    for (const nom of ["Vidéo du héros", "Photo de repli"]) expect(screen.getByRole("heading", { level: 3, name: nom }).className).toBe("t-label");
   });
 });

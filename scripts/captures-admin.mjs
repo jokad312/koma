@@ -54,6 +54,8 @@ const TOUTES_LES_VUES = [
   ["galerie-publiees", "Galerie : pastille « Publiées » (grille de cartes)", "/fr/admin/galerie?vue=publiees", null],
   ["galerie-vide", "Galerie : liste vide (Retraits demandés)", "/fr/admin/galerie?vue=retraits", null],
   ["galerie-deposer", "Galerie : fenêtre « + Déposer une photo »", "/fr/admin/galerie?deposer=1", null],
+  // C2-d : même fenêtre avec une photo choisie (rien n'est envoyé), pour vérifier que le champ fichier commun n'a pas changé la Galerie.
+  ["galerie-deposer-fichier", "Galerie : fenêtre « + Déposer une photo », photo choisie", "/fr/admin/galerie?deposer=1", null, (p) => galerieFichierChoisi(p)],
   ["messages", "Messages", "/fr/admin/messages", null],
   ["prestataires", "Prestataires", "/fr/admin/prestataires", null],
   // C2-b : fenêtre « Couverture de PawaPay » et confirmation « Désactiver … ? » (ouverte, jamais confirmée : rien n'est envoyé). La confirmation n'existe
@@ -69,6 +71,9 @@ const TOUTES_LES_VUES = [
   ["reglages-erreur", "Réglages : forfait de Goma refusé (« abc »)", "/fr/admin/reglages", null, (p) => reglageEnErreur(p)],
   ["reglages-non-enregistre", "Réglages : saisie « Non enregistré »", "/fr/admin/reglages", null, (p) => reglageNonEnregistre(p)],
   ["reglages-valeur-a-fixer", "Réglages : « Valeur à fixer »", "/fr/admin/reglages", null, (p) => reglageValeurAFixer(p)],
+  // C2-d (CAPTURES_SORTIE=docs/captures-admin/c2d CAPTURES_VUES=reglages,reglages-fichiers,galerie-deposer,galerie-deposer-fichier) : vidéo et photo
+  // de repli choisies, jamais envoyées (aucun bouton d'envoi n'est cliqué).
+  ["reglages-fichiers", "Réglages : vidéo et photo de repli choisies, sans envoi", "/fr/admin/reglages", null, (p) => reglagesFichiersChoisis(p)],
   // Point 2 de Jonathan (2026-11-21) : fiche d'un événement TEST_ complet et détail d'une commande TEST_ payée de deux articles (semés ci-dessous).
   ["fiche-evenement", "Fiche d'un événement TEST_", "/fr/admin/evenements/00000000-0000-4000-8916-00000000ee01", null],
   ["detail-commande", "Détail d'une commande TEST_ payée", "/fr/admin/commandes/KS-2026-916001", null],
@@ -115,6 +120,25 @@ async function reglageValeurAFixer(page) {
     return false;
   }
   await ligne.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(200);
+}
+
+// C2-d : fichiers TEST_ choisis dans les champs, jamais envoyés (le contenu n'est pas lu par la page avant l'envoi).
+const FICHIER_PHOTO_TEST = { name: "TEST_photo-choisie.jpg", mimeType: "image/jpeg", buffer: Buffer.from("TEST") };
+const FICHIER_VIDEO_TEST = { name: "TEST_video-choisie.mp4", mimeType: "video/mp4", buffer: Buffer.from("TEST") };
+
+async function reglagesFichiersChoisis(page) {
+  await page.getByLabel("Fichier vidéo", { exact: true }).setInputFiles(FICHIER_VIDEO_TEST);
+  await page.getByLabel("Fichier de la photo", { exact: true }).setInputFiles(FICHIER_PHOTO_TEST);
+  await page.getByText(`Vidéo choisie : ${FICHIER_VIDEO_TEST.name}`).waitFor();
+  await page.getByText(`Photo choisie : ${FICHIER_PHOTO_TEST.name}`).waitFor();
+  await page.getByText(`Vidéo choisie : ${FICHIER_VIDEO_TEST.name}`).evaluate((e) => e.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(200);
+}
+
+async function galerieFichierChoisi(page) {
+  await page.getByLabel(MESSAGES_FR.Admin.galerie.depot.photo, { exact: true }).setInputFiles(FICHIER_PHOTO_TEST);
+  await page.getByText(`Photo choisie : ${FICHIER_PHOTO_TEST.name}`).waitFor();
   await page.waitForTimeout(200);
 }
 

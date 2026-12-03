@@ -6,13 +6,14 @@ import { ChampTexte } from "@/components/admin/ChampTexte";
 import { useSignalerModification } from "@/components/admin/GardeModifications";
 import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
+import { CLASSES_SECONDAIRE } from "@/components/ui/classes";
 import { prixPourSaisie } from "@/lib/argent";
 import { enregistrerTranchesPrix, type EtatTranches } from "@/modules/catalogue/actions";
 import { TRANCHES_MAX } from "@/modules/catalogue/types";
 import type { ChampTranche, TranchePrix } from "@/modules/catalogue/types";
 
-const BOUTON =
-  "inline-flex min-h-touch min-w-touch items-center justify-center rounded-full border border-border-field bg-surface px-4 text-text-primary aria-disabled:cursor-not-allowed aria-disabled:text-text-secondary";
+// C2-d : Monter, Descendre, Retirer et Ajouter au style des boutons discrets des réglages ; l'état aria-disabled reste visible.
+const BOUTON = `${CLASSES_SECONDAIRE} min-w-touch aria-disabled:cursor-not-allowed aria-disabled:text-text-secondary`;
 
 type Ligne = { cle: string; libelleFr: string; libelleEn: string; bas: string; haut: string };
 
@@ -202,9 +203,12 @@ export function EditeurTranchesPrix({ tranches }: { tranches: readonly TranchePr
             {messageErreur}
           </p>
         ) : null}
-        <Bouton type="submit" enCours={enCours}>
-          {enCours ? t("enCours") : t("enregistrer")}
-        </Bouton>
+        {/* Bouton principal à la largeur de son texte, à gauche, comme les autres boutons rouges (C2-d). */}
+        <div>
+          <Bouton type="submit" enCours={enCours}>
+            {enCours ? t("enCours") : t("enregistrer")}
+          </Bouton>
+        </div>
       </form>
       {etat?.statut === "succes" ? <MessageEtat type="succes">{t("succes")}</MessageEtat> : null}
     </section>

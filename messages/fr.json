@@ -1105,12 +1105,11 @@
         "intro": "Ce que le visiteur voit en arrivant : le Cosplay vedette, la vidéo de fabrication et la photo qui la remplace quand la vidéo ne peut pas se lire. Sans vidéo ni photo, l'accueil n'affiche que l'accroche.",
         "bunnyAbsent": "La bibliothèque Bunny publique n'est pas configurée sur ce serveur (identifiant, clé ou adresse du CDN manquants). Aucune vidéo ne peut être envoyée.",
         "vedette": {
-          "titre": "Cosplay vedette",
           "libelle": "Cosplay vedette",
           "aide": "Un cosplay publié. Il alimente le bouton « Prêt à porter » du héros.",
           "aucunPublie": "Aucun cosplay n'est publié pour le moment.",
           "aucune": "Aucun cosplay vedette",
-          "enregistrer": "Enregistrer la vedette",
+          "bouton": "Enregistrer le Cosplay vedette",
           "succes": "Cosplay vedette enregistré.",
           "retiree": "Cosplay vedette retiré."
         },
@@ -1127,7 +1126,10 @@
           "envoiEnCours": "Un envoi est en cours.",
           "fichier": {
             "libelle": "Fichier vidéo",
-            "aide": "MP4, MOV ou WebM, 200 Mo au plus. La vidéo ne doit pas contenir de piste audio."
+            "aide": "MP4, MOV ou WebM, 200 Mo au plus. La vidéo ne doit pas contenir de piste audio.",
+            "choisir": "Choisir une vidéo",
+            "choisie": "Vidéo choisie : {nom}",
+            "aucune": "Aucune vidéo choisie"
           },
           "envoyer": "Envoyer la vidéo",
           "remplacer": "Remplacer la vidéo",
@@ -1145,7 +1147,10 @@
           "aucune": "Aucune photo de repli pour le moment.",
           "fichier": {
             "libelle": "Fichier de la photo",
-            "aide": "JPEG, PNG ou WebP, 15 Mo au plus."
+            "aide": "JPEG, PNG ou WebP, 15 Mo au plus.",
+            "choisir": "Choisir une photo",
+            "choisie": "Photo choisie : {nom}",
+            "aucune": "Aucune photo choisie"
           },
           "altFr": {
             "libelle": "Texte alternatif",
