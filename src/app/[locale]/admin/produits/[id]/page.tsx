@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChapitresKit } from "@/components/admin/ChapitresKit";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { FichiersKit } from "@/components/admin/FichiersKit";
 import { FormulaireKit } from "@/components/admin/FormulaireKit";
 import { FormulaireProduit } from "@/components/admin/FormulaireProduit";
@@ -102,7 +101,7 @@ async function ProduitSelonDroit({
     </section>
   ) : null;
   return (
-    <CoqueAdmin>
+    <>
       {/* Story 9.16 f (Q23) : la page reste sur sa route, dessinée en fenêtre ; Échap et la croix ramènent à la liste. */}
       {/* Sans formulaire rendu (lecture impossible), pas de bouton « Enregistrer » dans l'en-tête. */}
       <FenetreFormulaire titre={t("pageEdition.titre")} retour="/admin/produits" idFormulaire={produit && univers && enTete ? ID_FORMULAIRE : undefined}>
@@ -143,7 +142,7 @@ async function ProduitSelonDroit({
           )}
         </div>
       </FenetreFormulaire>
-    </CoqueAdmin>
+    </>
   );
 }
 

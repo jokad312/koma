@@ -8,6 +8,7 @@ import { PLUSIEURS_LANGUES } from "@/i18n/routing";
 import { usePathname } from "@/i18n/navigation";
 import { MenuProfil } from "./MenuProfil";
 import { entreesVisibles, estCourante } from "./navigation-entrees";
+import type { RoleAuteur } from "@/lib/auth/auteur";
 
 export type UtilisateurBandeau = { affichage: string; initiales: string; role: "admin" | "assistant" | "benevole" | null };
 
@@ -16,13 +17,13 @@ export type UtilisateurBandeau = { affichage: string; initiales: string; role: "
 // (rond à contour), le nom et le rôle du Compte connecté (à partir de 1280 px ; sinon dans le menu du profil), puis l'avatar rouge qui ouvre le menu du profil
 // (la déconnexion y est passée). Sans information sur le Compte (lecture impossible) : ni nom, ni rôle, ni initiales, jamais un nom inventé.
 // lienAide : lien WhatsApp des réglages pour la fenêtre « Aide » (null sans numéro réglé).
-export function BandeauAdmin({ utilisateur, estAdmin, lienAide = null }: { utilisateur: UtilisateurBandeau | null; estAdmin: boolean; lienAide?: string | null }) {
+export function BandeauAdmin({ utilisateur, role, lienAide = null }: { utilisateur: UtilisateurBandeau | null; role: RoleAuteur; lienAide?: string | null }) {
   const t = useTranslations("Admin.nav");
   const chemin = usePathname();
-  const courante = entreesVisibles(estAdmin)
+  const courante = entreesVisibles(role)
     .flatMap((g) => g.entrees)
     .find(({ href }) => estCourante(chemin, href));
-  const role = utilisateur ? (utilisateur.role ? t(`bandeau.roles.${utilisateur.role}`) : t("bandeau.roles.aucun")) : null;
+  const libelleRole = utilisateur ? (utilisateur.role ? t(`bandeau.roles.${utilisateur.role}`) : t("bandeau.roles.aucun")) : null;
 
   return (
     <header className="sticky top-0 z-20 flex min-h-[68px] items-center justify-between gap-4 border-b border-admin-bord bg-admin-menu px-marge py-2 lg:px-3">
@@ -41,13 +42,13 @@ export function BandeauAdmin({ utilisateur, estAdmin, lienAide = null }: { utili
             </Suspense>
           ) : null}
         </div>
-        {utilisateur && role ? (
+        {utilisateur && libelleRole ? (
           <div className="hidden max-w-56 text-right xl:block">
             <p className="truncate text-[18px] leading-6 text-text-primary">{utilisateur.affichage}</p>
-            <p className="t-small text-text-secondary">{role}</p>
+            <p className="t-small text-text-secondary">{libelleRole}</p>
           </div>
         ) : null}
-        <MenuProfil profil={utilisateur && role ? { affichage: utilisateur.affichage, initiales: utilisateur.initiales, role } : null} lienAide={lienAide} />
+        <MenuProfil profil={utilisateur && libelleRole ? { affichage: utilisateur.affichage, initiales: utilisateur.initiales, role: libelleRole } : null} lienAide={lienAide} />
       </div>
     </header>
   );

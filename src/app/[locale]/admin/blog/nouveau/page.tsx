@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { FormulaireArticle } from "@/components/admin/FormulaireArticle";
 import { FenetreFormulaire } from "@/components/admin/ui/FenetreFormulaire";
 import { MessageEtat } from "@/components/ui/MessageEtat";
@@ -41,11 +40,11 @@ async function NouvelArticleSelonDroit({ locale }: { locale: Locale }) {
   // Point 3 (2026-11-21) : la création est réservée à l'Admin en base (enregistrer_article) ; l'Assistant n'a pas de formulaire.
   if (auteur.role !== "admin") {
     return (
-      <CoqueAdmin>
+      <>
         <FenetreFormulaire titre={t("pageNouveau.titre")} retour="/admin/blog">
           <MessageEtat type="information">{t("lecture.nouveauRefuse")}</MessageEtat>
         </FenetreFormulaire>
-      </CoqueAdmin>
+      </>
     );
   }
   let produits: ProduitLien[] | null = null;
@@ -55,7 +54,7 @@ async function NouvelArticleSelonDroit({ locale }: { locale: Locale }) {
     console.error("[blog] lecture des produits impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       {/* Story 9.16 h (Q23) : la page reste sur sa route, dessinée en fenêtre (maquette 06) ; Échap et la croix ramènent à la liste. */}
       {/* Sans formulaire rendu (lecture impossible), pas de bouton « Enregistrer » dans l'en-tête. */}
       <FenetreFormulaire titre={t("pageNouveau.titre")} retour="/admin/blog" idFormulaire={produits ? ID_FORMULAIRE : undefined}>
@@ -66,7 +65,7 @@ async function NouvelArticleSelonDroit({ locale }: { locale: Locale }) {
           <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
         )}
       </FenetreFormulaire>
-    </CoqueAdmin>
+    </>
   );
 }
 

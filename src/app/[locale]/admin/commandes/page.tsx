@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ListeCommandesAdmin } from "@/components/admin/ListeCommandesAdmin";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
@@ -60,12 +59,12 @@ async function CommandesSelonDroit({ locale, searchParams }: { locale: Locale; s
     console.error("[commande] lecture admin impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         {lue ? <ListeCommandesAdmin liste={lue} filtres={filtres} revenu={revenu} locale={locale} /> : <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

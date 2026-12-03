@@ -54,14 +54,15 @@ import { CoqueAdmin, initialesDe, masquerEmail } from "@/components/admin/CoqueA
 
 // CoqueAdmin est asynchrone (compteur, nom du site et Compte lus côté serveur) : on l'appelle puis on rend l'élément obtenu.
 async function coque(enfants: React.ReactNode) {
-  return CoqueAdmin({ children: enfants });
+  return CoqueAdmin({ children: enfants, role: compte.role });
 }
 
 // Ordre des maquettes (décision Q6 du 2026-11-15) : Prestataires avant Codes promo. C1 : « Indicateurs » juste après « Tableau de bord » (Admin seul, Q1),
 // « Tâches » renommé « À faire » (Q2).
 const NOMS_ADMIN = ["Tableau de bord", "Indicateurs", "Commandes", "À faire", "Produits", "Univers", "Utilisateurs", "Événements", "Scan", "Galerie", "Blog", "Messages", "Prestataires", "Codes promo", "Réglages"];
-// Droits par rôle (inchangés par la 9.16 b) : l'Assistant voit tout sauf « Utilisateurs » (droit roles.gerer) et « Indicateurs » (C1).
-const NOMS_ASSISTANT = NOMS_ADMIN.filter((n) => n !== "Utilisateurs" && n !== "Indicateurs");
+// Droits par rôle : depuis C3 (décision de Jonathan du 2026-12-03), chaque entrée suit le droit de sa page ; l'Assistant ne voit que les pages qu'il peut
+// ouvrir (commandes.voir, galerie.valider, blog.gerer), aucune entrée qui mène à une 404.
+const NOMS_ASSISTANT = ["Commandes", "Galerie", "Blog"];
 // Barre du bas mobile : entrées de tous les jours ; le reste est dans le panneau « Plus ».
 const NOMS_BARRE = ["Tableau de bord", "Commandes", "À faire"];
 const BOUTON_PROFIL = "AT, menu du profil : Alice Test, Administrateur";
@@ -192,13 +193,13 @@ describe("CoqueAdmin : disposition en L", () => {
     expect(screen.getByRole("navigation", { name: "Administration" })).toBeTruthy();
   });
 
-  it("droits par rôle : l'Admin voit les 15 entrées ; l'Assistant les mêmes sauf « Utilisateurs » et « Indicateurs », rien de plus", async () => {
+  it("droits par rôle (C3) : l'Admin voit les 15 entrées ; l'Assistant seulement Commandes, Galerie et Blog (ni Réglages ni Prestataires)", async () => {
     compte.role = "assistant";
     rendre(await coque("x"));
     const nav = screen.getByRole("navigation", { name: "Administration" });
-    expect(within(nav).queryByRole("link", { name: "Utilisateurs" })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Indicateurs" })).toBeNull();
-    expect(within(nav).getByRole("link", { name: "À faire" })).toBeTruthy();
+    for (const refusee of ["Utilisateurs", "Indicateurs", "Réglages", "Prestataires", "Tableau de bord", "À faire", "Messages"]) {
+      expect(within(nav).queryByRole("link", { name: refusee }), refusee).toBeNull();
+    }
     expect(
       within(nav)
         .getAllByRole("link")
@@ -208,11 +209,25 @@ describe("CoqueAdmin : disposition en L", () => {
     expect(within(screen.getByRole("banner")).getAllByText("Assistant").length).toBeGreaterThan(0);
   });
 
-  it("Compte sans rôle d'administration lisible : aucune entrée réservée à l'Admin", async () => {
+  it("Compte sans rôle d'administration lisible : aucune entrée de page (le layout ne dessine de toute façon pas la coquille pour lui)", async () => {
     compte.role = null;
     rendre(await coque("x"));
-    expect(within(screen.getByRole("navigation", { name: "Administration" })).queryByRole("link", { name: "Utilisateurs" })).toBeNull();
-    expect(within(screen.getByRole("navigation", { name: "Administration" })).queryByRole("link", { name: "Indicateurs" })).toBeNull();
+    expect(within(screen.getByRole("navigation", { name: "Administration" })).queryAllByRole("link").filter((l) => NOMS_ADMIN.includes(l.textContent ?? ""))).toEqual([]);
+  });
+
+  it("compteur de messages selon le droit messages.traiter (C3) : l'Assistant n'a ni compteur ni lecture en base", async () => {
+    const lecture = vi.spyOn(await import("@/modules/admin/queries"), "compterMessagesNouveaux");
+    lecture.mockClear();
+    compteur.valeur = 4;
+    compte.role = "assistant";
+    rendre(await coque("x"));
+    expect(lecture).not.toHaveBeenCalled();
+    expect(screen.queryByText(/4 nouveaux messages/)).toBeNull();
+    // L'Admin (droit messages.traiter) : lecture faite et compteur affiché.
+    compte.role = "admin";
+    rendre(await coque("y"));
+    expect(lecture).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText(/4 nouveaux messages/).length).toBeGreaterThan(0);
   });
 
   describe("menu du profil (Q8)", () => {

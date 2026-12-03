@@ -308,6 +308,9 @@ test.describe("liste des commandes (9.16 d)", () => {
       for (const libelle of CARTES.slice(1)) await expect(chiffres.getByText(libelle, { exact: true })).toBeVisible();
       await expect(page.getByText("Revenu payé", { exact: true })).toHaveCount(0);
       await expect(page.getByRole("searchbox", { name: "Rechercher par numéro ou client" })).toBeVisible();
+      // C3 : le cadre admin (menu, bandeau) est dessiné pour l'Assistant aussi ; l'en-tête du site est alors masqué.
+      await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+      await expect(page.locator(".entete-collant")).toBeHidden();
     } finally {
       await supprimer();
     }
@@ -450,6 +453,9 @@ test.describe("liste du blog et archivage (9.16 g)", () => {
       await page.goto("/fr/admin/blog");
       const carte = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name: ARTICLE.titre }) });
       await expect(carte.getByRole("link", { name: `Lire l'article ${ARTICLE.titre}` })).toBeVisible();
+      // C3 : le cadre admin (menu, bandeau) est dessiné pour l'Assistant aussi ; l'en-tête du site est alors masqué.
+      await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+      await expect(page.locator(".entete-collant")).toBeHidden();
       await expect(carte.getByRole("button")).toHaveCount(0);
       await expect(page.getByRole("link", { name: /écrire un article/i })).toHaveCount(0);
       // Point 3 (2026-11-21) : fiche en lecture seule, aucun champ, aucun « Enregistrer ».
@@ -732,6 +738,9 @@ test.describe("galerie (C2-a)", () => {
       await expect(page.getByRole("heading", { level: 1, name: "Galerie" })).toBeVisible();
       await expect(page.getByRole("list", { name: "Filtrer les photos" })).toBeVisible();
       await expect(page.getByRole("region", { name: "Pass offerts" })).toHaveCount(0);
+      // C3 : le cadre admin (menu, bandeau) est dessiné pour l'Assistant aussi ; l'en-tête du site est alors masqué.
+      await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+      await expect(page.locator(".entete-collant")).toBeHidden();
     } finally {
       await supprimer();
     }

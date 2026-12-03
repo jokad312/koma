@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { FormulaireProduit } from "@/components/admin/FormulaireProduit";
 import { FenetreFormulaire } from "@/components/admin/ui/FenetreFormulaire";
 import { MessageEtat } from "@/components/ui/MessageEtat";
@@ -53,7 +52,7 @@ async function NouveauSelonDroit({ locale }: { locale: Locale }) {
     console.error("[catalogue] lecture des couleurs impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       {/* Story 9.16 f (Q23) : la page reste sur sa route, dessinée en fenêtre ; Échap et la croix ramènent à la liste. */}
       {/* Sans formulaire rendu (lecture impossible), pas de bouton « Enregistrer » dans l'en-tête. */}
       <FenetreFormulaire titre={t("pageNouveau.titre")} retour="/admin/produits" idFormulaire={univers && liables ? ID_FORMULAIRE : undefined}>
@@ -67,7 +66,7 @@ async function NouveauSelonDroit({ locale }: { locale: Locale }) {
           )}
         </div>
       </FenetreFormulaire>
-    </CoqueAdmin>
+    </>
   );
 }
 

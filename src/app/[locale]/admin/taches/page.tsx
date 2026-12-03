@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Panneau } from "@/components/admin/ui/Panneau";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { TachesArgent } from "@/components/admin/TachesArgent";
 import { TacheMesuresARecevoir } from "@/components/admin/TacheMesuresARecevoir";
 import { TachePhotos } from "@/components/admin/TachePhotos";
@@ -48,7 +47,7 @@ async function TachesSelonDroit({ locale }: { locale: Locale }) {
     console.error("[admin] lecture des tâches impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         <p className="t-body text-text-secondary">{t("intro")}</p>
@@ -66,7 +65,7 @@ async function TachesSelonDroit({ locale }: { locale: Locale }) {
           <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
         )}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

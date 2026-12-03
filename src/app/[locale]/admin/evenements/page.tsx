@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { Panneau } from "@/components/admin/ui/Panneau";
 import { Link } from "@/i18n/navigation";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ListeEvenements } from "@/components/admin/ListeEvenements";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
@@ -45,7 +44,7 @@ async function EvenementsSelonDroit({ locale }: { locale: Locale }) {
     console.error("[evenements] lecture des événements impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         {/* Story 9.16 (étape 8) : titre et bouton de création sur une ligne (comme « + NOUVEAU CODE »), liste dans un panneau. */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -69,7 +68,7 @@ async function EvenementsSelonDroit({ locale }: { locale: Locale }) {
           <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>
         )}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

@@ -1,7 +1,6 @@
 import { Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CouvertureAgregateur } from "@/components/admin/CouvertureAgregateur";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ListePrestataires, type PrestataireAdmin } from "@/components/admin/ListePrestataires";
 import { FenetreFormulaire } from "@/components/admin/ui/FenetreFormulaire";
 import { Panneau } from "@/components/admin/ui/Panneau";
@@ -36,7 +35,7 @@ export async function PrestatairesSelonDroit({ locale, recherche = {} }: { local
   const fenetre = prestataires ? agregateurDemande(prestataires, recherche.couverture) : undefined;
 
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         <p className="t-body text-text-secondary">{t("intro")}</p>
@@ -69,6 +68,6 @@ export async function PrestatairesSelonDroit({ locale, recherche = {} }: { local
           <CouvertureAgregateur prestataire={fenetre.code} nom={fenetre.nom} couples={fenetre.couples} />
         </FenetreFormulaire>
       ) : null}
-    </CoqueAdmin>
+    </>
   );
 }

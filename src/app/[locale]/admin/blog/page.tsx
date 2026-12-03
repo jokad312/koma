@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CoqueAdmin } from "@/components/admin/CoqueAdmin";
 import { ListeArticles } from "@/components/admin/ListeArticles";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
@@ -51,13 +50,13 @@ async function ArticlesSelonDroit({ locale, searchParams }: { locale: Locale; se
     console.error("[blog] lecture des articles impossible");
   }
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         <p className="t-body text-text-secondary">{t("intro")}</p>
         {articles ? <ListeArticles articles={articles} filtreInitial={filtre} peutPublier={peutPublier} /> : <MessageEtat type="erreur">{t("erreurLecture")}</MessageEtat>}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
 

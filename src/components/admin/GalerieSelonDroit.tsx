@@ -22,7 +22,6 @@ import {
 import type { OptionsPassOffert } from "@/modules/communaute/pass-offert";
 import { lireOptionsPassOffert } from "@/modules/communaute/pass-offert-dependances";
 import { AttributionPassOffert } from "./AttributionPassOffert";
-import { CoqueAdmin } from "./CoqueAdmin";
 import { DepotPhotoWhatsapp } from "./DepotPhotoWhatsapp";
 import { FilePhotos } from "./FilePhotos";
 import { CarteChiffre } from "./ui/CarteChiffre";
@@ -84,7 +83,7 @@ export async function GalerieSelonDroit({ locale, recherche = {} }: { locale: Lo
   const eligibles: PhotoAdmin[] = lu.ok ? lu.photos.filter((p) => p.statut === "publiee" && p.realisation?.rang) : [];
 
   return (
-    <CoqueAdmin>
+    <>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="t-h1 uppercase">{t("titre")}</h1>
@@ -165,6 +164,6 @@ export async function GalerieSelonDroit({ locale, recherche = {} }: { locale: Lo
           </FenetreFormulaire>
         ) : null}
       </div>
-    </CoqueAdmin>
+    </>
   );
 }
