@@ -10,6 +10,7 @@ import { compterMessagesNouveaux } from "@/modules/admin/queries";
 import { BandeauAdmin, type UtilisateurBandeau } from "./BandeauAdmin";
 import { GardeHydratation } from "./GardeHydratation";
 import { NavigationAdmin } from "./NavigationAdmin";
+import { FournisseurRoleAdmin } from "./RoleAdmin";
 
 // Initiales : deux premières lettres des deux premiers mots (ou les deux premières lettres du seul mot).
 export function initialesDe(texte: string): string {
@@ -71,7 +72,10 @@ export async function CoqueAdmin({ children, role }: { children: ReactNode; role
       <div className="min-w-0 lg:pl-60">
         <BandeauAdmin utilisateur={utilisateur} role={role} lienAide={lienWhatsapp(numeroWhatsapp)} />
         <div id="contenu-admin" tabIndex={-1} className="px-marge py-6 pb-24 outline-none lg:pb-10">
-          <GardeHydratation>{children}</GardeHydratation>
+          {/* Le rôle est transmis à la zone de contenu : admin/error.tsx (composant client) en tire le lien vers la première page du menu. */}
+          <FournisseurRoleAdmin role={role}>
+            <GardeHydratation>{children}</GardeHydratation>
+          </FournisseurRoleAdmin>
         </div>
       </div>
     </div>

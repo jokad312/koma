@@ -546,6 +546,16 @@
     }
   },
   "Admin": {
+    "erreur": {
+      "titre": "Page error",
+      "texte": "This page could not be displayed.",
+      "reessayer": "Try again",
+      "lien": "Go to the “{page}” page",
+      "liens": {
+        "tableau": "Back to the dashboard",
+        "commandes": "Back to orders"
+      }
+    },
     "tableau": {
       "titre": "Dashboard",
       "intro": "What needs action first, then the figures. Amounts in USD; days are Goma days.",

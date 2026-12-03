@@ -55,3 +55,9 @@ export function estCourante(chemin: string, href: string): boolean {
 export function entreesVisibles(role: RoleAuteur): readonly GroupeNavigation[] {
   return GROUPES.map((g) => ({ ...g, entrees: g.entrees.filter((e) => droitAutorise(role, e.droit)) })).filter((g) => g.entrees.length > 0);
 }
+
+// Première page que le menu propose au rôle (lien de retour de admin/error.tsx) : mêmes droits que le menu, jamais une adresse écrite en dur.
+// Aucune page proposée (pas de rôle de l'espace admin) : null.
+export function premierePage(role: RoleAuteur): EntreeNavigation | null {
+  return entreesVisibles(role)[0]?.entrees[0] ?? null;
+}

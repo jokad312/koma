@@ -651,5 +651,6 @@
   summary: tests/unit/catalogue-ui.test.tsx:291 et tests/unit/editeur-tranches.test.tsx:146 lisent le focus juste après findBy* : même course possible que blog-admin-liste.
   evidence: Non reproduit ; à prouver avec la reproduction forcée (setImmediate retardé, performance.now avancé) notée dans la spec.
 - source_spec: `_bmad-output/implementation-artifacts/spec-c3-plus-d-ecran-noir-entre-les-pages.md`
+  statut: traité par `spec-admin-error-page-admin-en-erreur.md` (`src/app/[locale]/admin/error.tsx`, journal `onRequestError` dans `src/instrumentation.ts`, tests `tests/unit/admin-erreur.test.tsx` et `tests/e2e-prod/admin-erreur.spec.ts`)
   summary: Ajouter `src/app/[locale]/admin/error.tsx` pour qu'une erreur de page s'affiche dans la zone de contenu sans faire disparaître le menu et le bandeau de l'admin.
   evidence: Aucune limite d'erreur sous le layout admin ; antérieur à C3 (relevé par la revue B4 du 2026-12-03).
