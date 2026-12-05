@@ -87,7 +87,7 @@ export function GaleriePhotos({ photos }: { photos: readonly PhotoFiche[] }) {
         >
           {photos.map((p, i) => (
             <li key={p.url} className="relative aspect-[4/5] w-full shrink-0 snap-center">
-              <Image src={p.url} alt={p.alt} fill priority={i === 0} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
+              <Image src={p.url} alt={p.alt} fill priority={i === 0} fetchPriority={i === 0 ? "high" : undefined} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
             </li>
           ))}
         </ul>

@@ -26,8 +26,9 @@ import sharp from "sharp";
 
 const PHASE = process.argv[2];
 // « nettoyer » : supprime seulement les données TEST_ (mesure interrompue) puis les compte.
-if (!["avant", "apres", "verifier", "nettoyer"].includes(PHASE)) {
-  console.error("usage : node scripts/mesurer-perf.mjs avant|apres|verifier|nettoyer");
+// gain-N : mesure après un gain ; temoin-N : même mesure sans le gain, le même jour (comparaison sans écart de machine) (pages touchées seulement, MESURE_PAGES), dans son propre dossier.
+if (!["avant", "apres", "verifier", "nettoyer"].includes(PHASE) && !/^(gain|temoin)-[0-9]+$/.test(PHASE ?? "")) {
+  console.error("usage : node scripts/mesurer-perf.mjs avant|apres|gain-N|temoin-N|verifier|nettoyer");
   process.exit(2);
 }
 const BASE = (process.env.MESURE_URL ?? "http://localhost:3200").replace(/\/+$/, "");
@@ -552,7 +553,7 @@ async function principal() {
 let code = 0;
 try {
   if (PHASE !== "nettoyer") await principal();
-  if (PHASE === "avant" || PHASE === "apres") console.log(`Résumé : ${join(RACINE, "resume.md")}`);
+  if (PHASE !== "verifier" && PHASE !== "nettoyer") console.log(`Résumé : ${join(RACINE, "resume.md")}`);
 } catch (e) {
   console.error(e);
   code = 1;

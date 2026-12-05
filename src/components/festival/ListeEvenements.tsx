@@ -87,9 +87,9 @@ export function ListeEvenements({ evenements, suite, cle }: Props) {
               <p className="t-body text-text-secondary">{t("vide")}</p>
             ) : (
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {aVenir.map((evenement) => (
+                {aVenir.map((evenement, i) => (
                   <li key={evenement.id}>
-                    <CarteEvenement evenement={evenement} />
+                    <CarteEvenement evenement={evenement} prioritaire={i === 0} />
                   </li>
                 ))}
               </ul>

@@ -91,9 +91,10 @@ export function GrilleProduits({ famille, produits, requeteSuite, requeteBase, c
         {t("liste")}
       </h2>
       <ul ref={grille} aria-labelledby="catalogue-liste" className="grid grid-cols-2 gap-ecart-cartes lg:grid-cols-4">
-        {liste.map((p) => (
+        {liste.map((p, i) => (
           <li key={p.id}>
-            <CarteProduit produit={p} />
+            {/* Les deux premières cartes sont visibles dès l'arrivée sur mobile (2 colonnes) : photo prioritaire (9.11). */}
+            <CarteProduit produit={p} prioritaire={i < 2} />
           </li>
         ))}
       </ul>
