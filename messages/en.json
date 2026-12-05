@@ -52,7 +52,7 @@
     },
     "cosplays": {
       "titre": "Cosplays",
-      "description": "Handmade cosplay costumes made in Goma, in stock or made to order. Filter by universe, price and availability."
+      "description": "Cosplays handmade in Goma: complete costumes cut, sewn and finished by hand, one piece at a time. Delivery to Goma and Bukavu."
     },
     "accessoires": {
       "titre": "Accessories",
@@ -133,6 +133,9 @@
     "autresArticles": {
       "titre": "Other items",
       "description": "Other items for otaku fans, delivered in Goma and Bukavu. Filter by universe, price and availability."
+    },
+    "festival": {
+      "description": "KOMA events in Goma: programme, passes and stands for anime, manga and cosplay fans."
     }
   },
   "Accueil": {

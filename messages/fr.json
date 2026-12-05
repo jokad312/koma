@@ -52,7 +52,7 @@
     },
     "cosplays": {
       "titre": "Cosplays",
-      "description": "Costumes de cosplay faits main à Goma, en stock ou sur commande. Filtre par univers, prix et disponibilité."
+      "description": "Cosplays faits main à Goma : costumes complets coupés, cousus et finis à la main, une pièce à la fois. Livraison à Goma et Bukavu."
     },
     "accessoires": {
       "titre": "Accessoires",
@@ -133,6 +133,9 @@
     "autresArticles": {
       "titre": "Autres articles",
       "description": "Autres articles pour otakus, livrés à Goma et Bukavu. Filtre par univers, prix et disponibilité."
+    },
+    "festival": {
+      "description": "Les événements KOMA à Goma : programme, pass et stands pour les fans d'anime, de manga et de cosplay."
     }
   },
   "Accueil": {

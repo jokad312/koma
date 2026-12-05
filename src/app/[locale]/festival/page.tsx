@@ -16,17 +16,18 @@ import { listerEvenementsPublies } from "@/modules/evenements/queries-publiques"
 type Props = PageProps<"/[locale]/festival">;
 
 // Métadonnées de la liste : la première page est indexable avec sa canonique ; une page à nombre valide (?affiches=) est noindex, follow,
-// sans canonique. Un nombre illisible affiche la première page. Titre et description reprennent le nom de la rubrique : aucun texte inventé.
+// sans canonique. Un nombre illisible affiche la première page. Titre : le nom de la rubrique ; description : texte de Jonathan (9.11, 2026-12-05).
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Navigation.rubriques" });
+  const tm = await getTranslations({ locale, namespace: "Metadata.festival" });
   const affiches = analyserRequeteEvenements(await searchParams);
   return construireMetadata({
     locale,
     chemin: "/festival",
     titre: t("festival"),
-    description: t("festival"),
+    description: tm("description"),
     nomSite: await lireNomSite(),
     indexable: affiches === null,
     suivreLesLiens: true,
