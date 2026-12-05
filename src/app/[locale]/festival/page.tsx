@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ListeEvenements } from "@/components/festival/ListeEvenements";
 import { MessageEtat } from "@/components/ui/MessageEtat";
-import { Squelette } from "@/components/ui/Squelette";
+import { SqueletteListeEvenements } from "@/components/festival/SqueletteListeEvenements";
 import { TitreVitrine } from "@/components/ui/TitreVitrine";
 import { routing } from "@/i18n/routing";
 import { lireNomSite } from "@/lib/reglages";
@@ -44,7 +44,7 @@ export default async function Festival({ params, searchParams }: Props) {
   return (
     <section className="flex flex-col gap-6">
       <TitreVitrine niveau={1}>{t("titre")}</TitreVitrine>
-      <Suspense fallback={<Squelette className="h-96 w-full" />}>
+      <Suspense fallback={<SqueletteListeEvenements />}>
         <ContenuFestival locale={locale} searchParams={searchParams} />
       </Suspense>
     </section>
