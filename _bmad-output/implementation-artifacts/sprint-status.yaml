@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-21-2026 12:00
-last_updated: 11-23-2026 09:00
+last_updated: 12-03-2026 18:00
 project: KOMA SHOP
 project_key: NOKEY
 tracking_system: file-system
@@ -128,7 +128,7 @@ development_status:
   8-7-blog-public: done
   epic-8-retrospective: optional
 
-  epic-9: backlog
+  epic-9: in-progress
   9-1-créer-un-code-promo: done
   9-2-appliquer-un-code-promo: done
   9-3-ventes-et-commissions-par-code-promo: done
@@ -157,7 +157,7 @@ development_status:
   bug-a3-traduction-navigateur-dom: done
   a3-bis-nombres-non-traduits: done
   b-site-francais-uniquement: done
-  9-11-performance-avant-mise-en-ligne: backlog
+  9-11-performance-avant-mise-en-ligne: in-progress
   9-9-mise-en-ligne: backlog
   epic-9-retrospective: optional
 action_items:
