@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const faux = vi.hoisted(() => ({
   photos: vi.fn(async (): Promise<string[]> => []), univers: vi.fn(), etat: "anonyme" as string }));
+// 9.11 : les pages attendent la vraie requête (connection) avant de lire la base ; hors requête, rien à attendre.
+vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": "TEST" }) }));
 vi.mock("next/navigation", async (importOriginal) => ({

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { MessageEtat } from "@/components/ui/MessageEtat";
@@ -30,6 +31,8 @@ async function lireOuNull<T>(lecture: () => Promise<T | null>): Promise<T | null
 // Titre et description uniques, Open Graph avec la première photo, twitter:card, canonique et hreflang à l'adresse propre de chaque langue.
 // Produit introuvable (brouillon, dépublié, autre famille) : 404. Lecture impossible : page non indexée.
 export async function metadataFiche({ famille, locale, slug }: Props): Promise<Metadata> {
+  // 9.11 : attend la vraie requête ; pendant le prérendu, Next.js annulerait la lecture et le journal la prendrait pour une panne (« lecture impossible »).
+  await connection();
   let fiche;
   try {
     fiche = await lireFiche(famille, slug, locale);
@@ -51,6 +54,8 @@ export async function metadataFiche({ famille, locale, slug }: Props): Promise<M
 }
 
 export async function PageFiche({ famille, locale, slug }: Props) {
+  // 9.11 : attend la vraie requête ; pendant le prérendu, Next.js annulerait la lecture et le journal la prendrait pour une panne (« lecture impossible »).
+  await connection();
   let fiche;
   try {
     fiche = await lireFiche(famille, slug, locale);
