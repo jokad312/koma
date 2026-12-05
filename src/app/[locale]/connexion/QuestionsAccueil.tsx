@@ -6,7 +6,7 @@ import { Bouton } from "@/components/ui/Bouton";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { enregistrerQuestionsAccueil } from "@/modules/comptes/actions";
 import type { UniversChoix } from "@/modules/catalogue/types";
-import { ORIGINES, PREFERENCES_CREATION } from "@/modules/comptes/schemas";
+import { ORIGINES, PREFERENCES_CREATION } from "@/modules/comptes/constantes";
 
 const CHAMP = "t-body min-h-touch w-full rounded-md border border-border-field bg-surface px-4 py-3 text-text-primary";
 // Choix sélectionné : bordure rouge 2 px et coche (jamais la couleur seule).

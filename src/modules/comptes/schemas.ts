@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
+import { ORIGINES, PREFERENCES_CREATION } from "./constantes";
 
 export const DUREE_CODE_MS = 10 * 60 * 1000;
 
@@ -54,8 +55,7 @@ export const retourGoogleSchema = z.object({
 
 export type DemandeGoogle = z.input<typeof demandeGoogleSchema>;
 
-export const ORIGINES = ["tiktok", "instagram", "facebook", "youtube", "whatsapp", "google", "ia", "ami", "evenement", "autre"] as const;
-export const PREFERENCES_CREATION = ["porter", "fabriquer"] as const;
+export { ORIGINES, PREFERENCES_CREATION };
 
 // Les deux réponses sont facultatives : absente ou vide = pas de réponse. Une valeur hors liste est refusée (rien n'est enregistré).
 const reponseFacultative = <T extends readonly [string, ...string[]]>(valeurs: T) =>
