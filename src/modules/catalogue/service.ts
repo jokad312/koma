@@ -76,6 +76,35 @@ export async function creerUnivers(deps: DependancesCatalogue, entree: EntreeUni
   }
 }
 
+// Renomme un univers : droit, validation, écriture ; « ok » n'est renvoyé qu'après la réponse réelle de la base. Les produits classés dedans ne changent pas.
+export async function renommerUnivers(deps: DependancesCatalogue, entree: { id: string; nomFr: string }): Promise<ResultatCatalogue<object>> {
+  const droit = await verifierDroit(deps);
+  if ("erreur" in droit) return { ok: false, erreur: droit.erreur };
+
+  const id = idSchema.safeParse(entree.id);
+  if (!id.success) return { ok: false, erreur: "univers_introuvable" };
+  const lu = lireUnivers({ nomFr: entree.nomFr, nomEn: "" });
+  if (!lu.ok) return { ok: false, erreur: "nom_invalide", champ: "nom_fr" };
+
+  try {
+    const { erreur } = await deps.renommerUnivers({ auteur: droit.auteur, id: id.data, nomFr: lu.nomFr });
+    if (erreur) {
+      journaliser("renommage d'univers refusé", erreur);
+      if (erreur.includes("KS_UNIVERS_EXISTE")) return { ok: false, erreur: "univers_existe" };
+      if (erreur.includes("KS_UNIVERS_INVALIDE")) return { ok: false, erreur: "nom_invalide" };
+      if (erreur.includes("KS_UNIVERS_INTROUVABLE")) return { ok: false, erreur: "univers_introuvable" };
+      if (erreur.includes("KS_DROIT_REFUSE") || erreur.includes("KS_AUTEUR_MANQUANT")) return { ok: false, erreur: "non_autorise" };
+      return { ok: false, erreur: "generique" };
+    }
+    // Le nom apparaît dans les filtres et les listes publiques, en cache.
+    await invalider(deps);
+    return { ok: true };
+  } catch (e) {
+    journaliser("renommage d'univers", e);
+    return { ok: false, erreur: "generique" };
+  }
+}
+
 // Crée (id vide) ou modifie un brouillon de produit physique avec ses variantes : droit, validation, une seule écriture atomique.
 // Jamais de publication ici (story 2.2). Adresse déjà prise : erreur sur le champ avec la première adresse libre.
 export async function enregistrerProduit(deps: DependancesCatalogue, entree: EntreeProduit): Promise<ResultatCatalogue<{ id: string; cree: boolean }>> {

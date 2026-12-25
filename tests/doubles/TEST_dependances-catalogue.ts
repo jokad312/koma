@@ -132,6 +132,7 @@ export function creerTestDependancesCatalogue(r: Reglages = {}) {
     kits: [] as Array<Parameters<DependancesCatalogue["ecrireKit"]>[0]>,
     signaturesKit: [] as string[],
     lecturesObjetKit: [] as Array<{ objet: string; octets: number }>,
+    renommages: [] as Array<Parameters<DependancesCatalogue["renommerUnivers"]>[0]>,
     fichiersKit: [] as Array<Parameters<DependancesCatalogue["ecrireFichierKit"]>[0]>,
     remplacementsKit: [] as Array<Parameters<DependancesCatalogue["remplacerFichierKit"]>[0]>,
     deplacementsKit: [] as Array<{ de: string; vers: string }>,
@@ -148,6 +149,11 @@ export function creerTestDependancesCatalogue(r: Reglages = {}) {
       appels.ordre.push("univers");
       appels.univers.push(args);
       return { erreur: r.erreurUnivers ?? null, id: r.erreurUnivers ? null : (r.idUnivers === undefined ? "TEST_univers-0001" : r.idUnivers) };
+    }),
+    renommerUnivers: vi.fn(async (args) => {
+      appels.ordre.push("renommage");
+      appels.renommages.push(args);
+      return { erreur: r.erreurUnivers ?? null };
     }),
     ecrireProduit: vi.fn(async (args) => {
       appels.ordre.push("produit");

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CLASSES_PANNEAU, CLASSES_TITRE_PANNEAU } from "@/components/admin/ui/Panneau";
 import { FormulaireUnivers } from "@/components/admin/FormulaireUnivers";
+import { LigneUnivers } from "@/components/admin/LigneUnivers";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { Squelette } from "@/components/ui/Squelette";
 import { PLUSIEURS_LANGUES, routing, type Locale } from "@/i18n/routing";
@@ -47,7 +48,7 @@ async function UniversSelonDroit({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-6">
         <h1 className="t-h1 uppercase">{t("titre")}</h1>
         <p className="t-body text-text-secondary">{t("intro")}</p>
-        {/* Story 9.16 (étape 8) : liste et formulaire en panneaux, côte à côte à partir de 1280 px ; chaque univers en pastille « nom FR / nom EN ». */}
+        {/* Story 9.16 (étape 8) : liste et formulaire en panneaux, côte à côte à partir de 1280 px ; chaque univers en pastille, avec son bouton « Renommer » (story 9.9 a). */}
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section aria-labelledby="univers-existants" className={`flex flex-col gap-3 ${CLASSES_PANNEAU}`}>
             <h2 id="univers-existants" className={CLASSES_TITRE_PANNEAU}>
@@ -64,12 +65,10 @@ async function UniversSelonDroit({ locale }: { locale: Locale }) {
                 <p role="status" className="t-label uppercase text-text-primary">
                   {t.rich("liste.nombre", { nombre: univers.length, nb })}
                 </p>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="flex flex-col gap-2">
                   {univers.map((u) => (
-                    <li key={u.id} className="t-body max-w-full rounded-full bg-admin-univers px-4 py-2 text-admin-sur-univers break-words">
-                      {/* Site en français uniquement (2026-11-22) : le nom français seul ; les deux noms reviennent avec l'anglais. */}
-                      {PLUSIEURS_LANGUES ? t("liste.noms", { fr: u.nomFr, en: u.nomEn }) : u.nomFr}
-                    </li>
+                    // Site en français uniquement (2026-11-22) : le nom français seul ; les deux noms reviennent avec l'anglais.
+                    <LigneUnivers key={u.id} id={u.id} nomFr={u.nomFr} libelle={PLUSIEURS_LANGUES ? t("liste.noms", { fr: u.nomFr, en: u.nomEn }) : u.nomFr} />
                   ))}
                 </ul>
               </>
