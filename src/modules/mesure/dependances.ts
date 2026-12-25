@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { AUTEUR_VISITEUR } from "@/lib/auth/auteur";
 import { lireEnvPublique, lireEnvServeur } from "@/lib/env";
+import { adresseVisiteur } from "@/lib/securite/adresse-visiteur";
 import { creerClientService } from "@/lib/supabase/service";
 import type { DependancesMesure } from "./types";
 
@@ -20,12 +21,6 @@ export function hoteDuSite(site: string): string | null {
   }
 }
 
-// Adresse ajoutée par le proxy de l'hébergeur : la DERNIÈRE de X-Forwarded-For (les précédentes viennent du client).
-export function derniereAdresse(entete: string | null): string | null {
-  const adresses = (entete ?? "").split(",").map((a) => a.trim()).filter(Boolean);
-  return adresses.at(-1) ?? null;
-}
-
 export function dependancesMesure(): DependancesMesure {
   const admin = creerClientService();
   // Hachage à clé (la clé secrète du serveur) : ni l'adresse IP ni une valeur brute ne sont stockées ou journalisées.
@@ -34,7 +29,7 @@ export function dependancesMesure(): DependancesMesure {
     referer: async () => (await headers()).get("referer"),
     hote: async () => hoteDuSite(lireEnvPublique().NEXT_PUBLIC_SITE_URL),
     empreinteClient: async () => {
-      const ip = derniereAdresse((await headers()).get("x-forwarded-for"));
+      const ip = await adresseVisiteur();
       return ip ? hacher(ip) : null;
     },
     consommerEssai: async ({ cle, fenetreSecondes, maximum }) => {

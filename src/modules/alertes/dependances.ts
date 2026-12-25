@@ -1,10 +1,10 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { headers } from "next/headers";
 import type { AuteurCompte } from "@/lib/auth/auteur";
 import { CompteRefuseError, exigerCompteComplet } from "@/lib/auth/compte";
 import { exigerDroit } from "@/lib/auth/droits";
 import { lireEnvServeur } from "@/lib/env";
+import { adresseVisiteur } from "@/lib/securite/adresse-visiteur";
 import { creerClientService } from "@/lib/supabase/service";
 import type { Json } from "@/lib/supabase/types";
 import type { DependancesAlertes, DependancesExportAlertes, NombresAlertes } from "./types";
@@ -31,8 +31,7 @@ export function dependancesAlertes(): DependancesAlertes {
     },
     empreinteValeur: hacher,
     empreinteClient: async () => {
-      const h = await headers();
-      const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null;
+      const ip = await adresseVisiteur();
       return ip ? hacher(ip) : null;
     },
     consommerEssai: async ({ cle, fenetreSecondes, maximum }) => {
