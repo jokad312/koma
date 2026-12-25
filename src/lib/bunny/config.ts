@@ -64,3 +64,9 @@ export function bunnyConfigure(bibliotheque: "prive" | "public", source: Record<
     return false;
   }
 }
+
+// Nom d'hôte du CDN privé seul, pour la CSP (next.config.ts) : null si absent. Ce n'est pas un secret (il figure dans chaque adresse de lecture signée) ;
+// sans jeton signé, il ne sert aucune vidéo.
+export function lireHoteCdnPrive(source: Record<string, string | undefined> = process.env): string | null {
+  return normaliserHote(source.BUNNY_PRIVE_CDN_HOSTNAME ?? "");
+}

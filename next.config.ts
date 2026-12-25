@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { redirectionsAdresses, reecrituresAdresses } from "./src/i18n/adresses";
 import { photosAutorisees } from "./src/lib/supabase/images-distantes";
-import { lireHoteCdnPublic } from "./src/lib/bunny/config";
+import { lireHoteCdnPrive, lireHoteCdnPublic } from "./src/lib/bunny/config";
 import { entetesSecurite, entetesServiceWorker, SOURCE_HORS_SCAN, SOURCE_SCAN, SOURCE_SERVICE_WORKER } from "./src/lib/securite/entetes";
 import { lireOriginesDev } from "./src/lib/securite/origines-dev";
 
@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       adresseSite: process.env.NEXT_PUBLIC_SITE_URL,
       adresseSupabase: process.env.NEXT_PUBLIC_SUPABASE_URL,
       hoteVideoPublic: lireHoteCdnPublic(),
+      hoteVideoPrive: lireHoteCdnPrive(),
       production: process.env.NODE_ENV === "production",
     };
     // Deux règles qui ne se recouvrent jamais : tout le site garde la caméra fermée ; la page de Scan seule la rouvre (story 7.6).

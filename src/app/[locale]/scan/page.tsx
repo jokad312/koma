@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { GardeDocumentScan } from "@/components/scan/GardeDocumentScan";
 import { ScanSelonDroit } from "@/components/scan/ScanSelonDroit";
 import { Squelette } from "@/components/ui/Squelette";
 import { routing } from "@/i18n/routing";
@@ -24,8 +25,11 @@ export default async function Scan({ params }: PageProps<"/[locale]/scan">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <Suspense fallback={<Squelette />}>
-      <ScanSelonDroit locale={locale} chemin={CHEMIN} />
-    </Suspense>
+    <>
+      <GardeDocumentScan />
+      <Suspense fallback={<Squelette />}>
+        <ScanSelonDroit locale={locale} chemin={CHEMIN} />
+      </Suspense>
+    </>
   );
 }

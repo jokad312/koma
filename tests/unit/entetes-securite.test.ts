@@ -17,11 +17,23 @@ describe("en-têtes de sécurité", () => {
     }
   });
 
-  it("pose la CSP en Report-Only seulement, jamais en mode bloquant", () => {
-    for (const entetes of [dev, prod]) {
-      expect(valeur(entetes, "Content-Security-Policy-Report-Only")).toContain("default-src 'self'");
-      expect(valeur(entetes, "Content-Security-Policy")).toBeUndefined();
-    }
+  it("CSP : bloquante en production, Report-Only en développement, jamais les deux", () => {
+    expect(valeur(prod, "Content-Security-Policy")).toContain("default-src 'self'");
+    expect(valeur(prod, "Content-Security-Policy-Report-Only")).toBeUndefined();
+    expect(valeur(dev, "Content-Security-Policy-Report-Only")).toContain("default-src 'self'");
+    expect(valeur(dev, "Content-Security-Policy")).toBeUndefined();
+  });
+
+  it("story 9.9 a : la CSP bloquante laisse passer ce que le site charge vraiment (images Supabase, vidéos privées, Google)", () => {
+    const csp = politiqueContenu({ adresseSupabase: "https://projet.supabase.co", hoteVideoPrive: "vz-prive.b-cdn.net", production: true });
+    const directive = (nom: string) => csp.split("; ").find((d) => d.startsWith(`${nom} `));
+    expect(directive("img-src")).toContain("https://projet.supabase.co");
+    expect(directive("connect-src")).toContain("https://vz-prive.b-cdn.net");
+    expect(directive("media-src")).toContain("https://vz-prive.b-cdn.net");
+    expect(directive("form-action")).toBe("form-action 'self' https://projet.supabase.co https://accounts.google.com");
+    // Aucun script tiers, aucun joker.
+    expect(directive("script-src")).toBe("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toMatch(/\*|https:( |;|$)/);
   });
 
   it("laisse passer le script du thème (inline) et le projet Supabase, sans eval en production", () => {
@@ -89,7 +101,7 @@ describe("en-têtes de sécurité", () => {
     const csp = politiqueContenu({ adresseSupabase: "https://projet.supabase.co", hoteVideoPublic: "vz-test.b-cdn.net", production: true });
     expect(csp).toContain("media-src 'self' blob: https://vz-test.b-cdn.net");
     expect(csp).toContain("connect-src 'self' https://projet.supabase.co https://video.bunnycdn.com https://vz-test.b-cdn.net");
-    expect(csp).toContain("img-src 'self' data: blob: https://vz-test.b-cdn.net");
+    expect(csp).toContain("img-src 'self' data: blob: https://projet.supabase.co https://vz-test.b-cdn.net");
     expect(csp).toContain("worker-src 'self' blob:");
     expect(politiqueContenu({ production: true })).toContain("media-src 'self' blob:;");
   });
