@@ -148,6 +148,8 @@ export function MediaHeros({ videoUrl, repli, sizes = "(min-width: 1280px) 40vw,
               sizes={sizes}
               className={repli.detoure ? "object-contain object-bottom" : "object-cover"}
               onLoad={surPhotoChargee}
+              // Photo en échec : la vidéo n'a plus rien à attendre.
+              onError={() => setPhotoAffichee(true)}
             />
           ) : null}
           {videoMontee ? (
@@ -170,7 +172,8 @@ export function MediaHeros({ videoUrl, repli, sizes = "(min-width: 1280px) 40vw,
           ) : null}
         </div>
       </div>
-      {afficheVideo ? (
+      {/* En pause mémorisée, preload="metadata" peut ne jamais charger la première image (iOS, économie de données) : le bouton reste là pour lancer la lecture. */}
+      {afficheVideo || (videoMontee && pause) ? (
         <button
           type="button"
           aria-pressed={pause}

@@ -10,9 +10,9 @@ vi.mock("@/modules/mesure/client", () => ({ estPremierePage: () => false, mesure
 vi.mock("next/image", async () => {
   const { forwardRef } = await import("react");
   return {
-    default: forwardRef<HTMLImageElement, { src: string; alt: string; onLoad?: () => void }>(function Img({ src, alt, onLoad }, ref) {
+    default: forwardRef<HTMLImageElement, { src: string; alt: string; onLoad?: () => void; onError?: () => void }>(function Img({ src, alt, onLoad, onError }, ref) {
       // eslint-disable-next-line @next/next/no-img-element
-      return <img ref={ref} src={src} alt={alt} onLoad={onLoad} />;
+      return <img ref={ref} src={src} alt={alt} onLoad={onLoad} onError={onError} />;
     }),
   };
 });
@@ -43,6 +43,31 @@ describe("MediaHeros : vidéo après la photo (9.11)", () => {
     const video = container.querySelector("video");
     expect(video?.getAttribute("src")).toBe(VIDEO);
     expect(video?.getAttribute("preload")).toBe("metadata");
+  });
+
+  it("photo en échec : la vidéo est quand même montée", () => {
+    const { container } = rendre(<MediaHeros videoUrl={VIDEO} repli={PHOTO} />);
+    act(() => {
+      fireEvent.error(screen.getByAltText("TEST_ héros"));
+    });
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(VIDEO);
+  });
+
+  it("pause mémorisée et vidéo pas encore chargée : le bouton « Lecture » existe et lance la lecture", () => {
+    window.localStorage.setItem("ks-heros-pause", "1");
+    try {
+      rendre(<MediaHeros videoUrl={VIDEO} repli={PHOTO} />);
+      expect(screen.queryByRole("button")).toBeNull();
+      act(() => {
+        fireEvent.load(screen.getByAltText("TEST_ héros"));
+      });
+      const play = vi.mocked(window.HTMLMediaElement.prototype.play);
+      expect(play).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button"));
+      expect(play).toHaveBeenCalled();
+    } finally {
+      window.localStorage.removeItem("ks-heros-pause");
+    }
   });
 
   it("sans photo de repli : la vidéo est montée tout de suite", () => {

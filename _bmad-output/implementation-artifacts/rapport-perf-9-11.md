@@ -25,6 +25,11 @@ Accueil : accessibilité 100, SEO 100.
 5. La vidéo du héros se télécharge après la photo. Effet non mesuré : koma-dev n'a pas de vidéo de héros.
 6. (2026-12-25) Accueil : place réservée à la photo et aux cartes du héros, photo demandée à sa largeur réelle.
 
+## Correctifs de la relecture (2026-12-25)
+
+- Panier vide : le pied de page sautait (CLS 0,273 dans 2 passages sur 5) depuis le gain 3 ; la page garde maintenant la hauteur du squelette.
+- Vidéo du héros : montée aussi quand la photo échoue ; bouton « Lecture » présent même si la vidéo en pause n'a pas encore chargé sa première image.
+
 ## Gain 6 : comparaison le même jour
 
 | Version | LCP, réseau réellement ralenti (9 passages) | LCP Lighthouse (7 passages) | CLS Lighthouse, pire passage |
