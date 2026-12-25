@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const faux = vi.hoisted(() => ({ page: vi.fn(), meta: vi.fn() }));
+// 9.11 : les pages attendent la vraie requête (connection) avant de lire la base ; hors requête, rien à attendre.
+vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/components/fiche/PageFiche", () => ({
   PageFiche: (props: unknown) => faux.page(props),

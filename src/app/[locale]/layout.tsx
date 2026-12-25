@@ -1,5 +1,5 @@
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BandeauNavigateurIntegre } from "@/components/layout/BandeauNavigateurIntegre";
@@ -10,6 +10,7 @@ import { ID_CONTENU, ID_RACINE_PAGE } from "@/components/layout/constantes";
 import { LienEvitement } from "@/components/layout/LienEvitement";
 import { ScriptTheme } from "@/components/layout/ScriptTheme";
 import { PiedDePage } from "@/components/layout/PiedDePage";
+import { choisirMessages, ESPACES_NAVIGATEUR } from "@/i18n/messages-navigateur";
 import { LANGUES_ACTIVES, PLUSIEURS_LANGUES, routing } from "@/i18n/routing";
 import { komaChikara } from "@/lib/fonts";
 import { lireNomSite, lireNumeroWhatsappOuNull } from "@/lib/reglages";
@@ -28,6 +29,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const nomSite = await lireNomSite();
+  // 9.11 (gain 1) : seulement les traductions lues dans le navigateur (src/i18n/messages-navigateur.ts) ; l'admin ajoute les siennes.
+  const messages = choisirMessages(await getMessages(), ESPACES_NAVIGATEUR);
   const numeroWhatsapp = await lireNumeroWhatsappOuNull();
   // Articles français sans version anglaise : le sélecteur de langue mène alors à /en/blog. Une lecture impossible ne casse pas
   // la page : le sélecteur garde son comportement habituel (la page Article rendra de toute façon une 404 sous /en).
@@ -49,7 +52,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body>
         {/* Mesure d'audience maison (9.7) : aucun script tiers, aucune requête sur les pages exclues. */}
         <EnvoiMesure />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <div id={ID_RACINE_PAGE} className="flex min-h-dvh flex-1 flex-col">
             <LienEvitement />
             <Suspense fallback={null}>

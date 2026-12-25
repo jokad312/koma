@@ -9,6 +9,9 @@ import { Dialogue } from "@/components/ui/Dialogue";
 import { MessageEtat } from "@/components/ui/MessageEtat";
 import { MotifManga } from "@/components/ui/MotifManga";
 import { Squelette } from "@/components/ui/Squelette";
+import { SqueletteGrilleProduits } from "@/components/catalogue/SqueletteGrilleProduits";
+import { SqueletteListeEvenements } from "@/components/festival/SqueletteListeEvenements";
+import { SquelettePanier } from "@/components/panier/SquelettePanier";
 import { ID_RACINE_PAGE } from "@/components/layout/constantes";
 import { rendre } from "./aides-dom";
 
@@ -199,6 +202,20 @@ describe("Squelette, MessageEtat, MotifManga", () => {
     const { container } = rendre(<Squelette />);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(screen.getByText("Chargement…").className).toContain("sr-only");
+  });
+
+  it("squelettes de page (9.11) : une seule région aria-busy, forme masquée, mêmes colonnes que le contenu", () => {
+    for (const [nom, ui, colonnes] of [
+      ["panier", <SquelettePanier key="p" />, null],
+      ["catalogue", <SqueletteGrilleProduits key="c" />, "grid-cols-2 gap-ecart-cartes lg:grid-cols-4"],
+      ["festival", <SqueletteListeEvenements key="f" />, "grid-cols-1 gap-4 md:grid-cols-2"],
+    ] as const) {
+      const { container, unmount } = rendre(ui);
+      expect(container.querySelectorAll('[aria-busy="true"]'), nom).toHaveLength(1);
+      expect(container.querySelector('[aria-hidden="true"]')?.querySelectorAll(".squelette").length, nom).toBeGreaterThan(1);
+      if (colonnes) expect(container.querySelector(".grid")?.className, nom).toContain(colonnes);
+      unmount();
+    }
   });
 
   it("message d'état : erreur en alerte, le reste en statut, jamais la couleur seule", () => {

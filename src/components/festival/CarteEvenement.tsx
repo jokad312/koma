@@ -9,12 +9,14 @@ type Props = {
   evenement: Donnees;
   // Titre de la carte : h3 sous les H2 de la liste, h3 aussi sous le H2 « Rendez-vous otaku » de l'accueil.
   niveau?: 2 | 3 | 4;
+  // Première carte de la liste du festival (story 9.11) : photo préchargée, jamais différée, en priorité haute (image LCP de la page).
+  prioritaire?: boolean;
 };
 
 // Carte Événement (DESIGN : photo, date, titre, lieu ; lien sur le titre étendu à la carte). Sans photo, pas de vignette :
 // aucune image inventée. La date est affichée à l'heure de la boutique, dans la langue de la page.
 // Utilisable côté serveur (accueil) et côté client (« Voir plus » ajoute des cartes dans le navigateur).
-export function CarteEvenement({ evenement, niveau = 3 }: Props) {
+export function CarteEvenement({ evenement, niveau = 3, prioritaire = false }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations("Festival.prevenir.carte");
   const date = formaterDateBoutique(evenement.debutLe, locale);
@@ -27,7 +29,15 @@ export function CarteEvenement({ evenement, niveau = 3 }: Props) {
     >
       {evenement.vignetteUrl ? (
         <div className="relative aspect-[4/3] w-full bg-background">
-          <Image src={evenement.vignetteUrl} alt={evenement.vignetteAlt ?? ""} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          <Image
+            src={evenement.vignetteUrl}
+            alt={evenement.vignetteAlt ?? ""}
+            fill
+            preload={prioritaire}
+            fetchPriority={prioritaire ? "high" : undefined}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="object-cover"
+          />
         </div>
       ) : null}
       <div className="flex flex-1 flex-col gap-1 p-4">

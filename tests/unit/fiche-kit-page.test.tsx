@@ -3,6 +3,8 @@ import { prerender } from "react-dom/static";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Anglais désactivé mais conservé (2026-11-22) : ce test vérifie le comportement bilingue, celui d'une réactivation de l'anglais.
+// 9.11 : les pages attendent la vraie requête (connection) avant de lire la base ; hors requête, rien à attendre.
+vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/i18n/langues-actives", () => import("../doubles/TEST_langues-fr-en"));
 import fr from "../../messages/fr.json";
 import en from "../../messages/en.json";

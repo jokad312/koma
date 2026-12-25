@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { MessageEtat } from "@/components/ui/MessageEtat";
-import { Squelette } from "@/components/ui/Squelette";
+import { SqueletteGrilleProduits } from "./SqueletteGrilleProduits";
 import { TitreVitrine } from "@/components/ui/TitreVitrine";
 import { cheminPublic } from "@/i18n/adresses";
 import { Link } from "@/i18n/navigation";
@@ -83,7 +84,7 @@ export async function PageCatalogue({ famille, locale, searchParams }: Props) {
         </ol>
       </nav>
       <TitreVitrine niveau={1}>{titre}</TitreVitrine>
-      <Suspense fallback={<Squelette className="h-96 w-full" />}>
+      <Suspense fallback={<SqueletteGrilleProduits />}>
         <ContenuCatalogue famille={famille} locale={locale} searchParams={searchParams} />
       </Suspense>
     </section>
@@ -96,6 +97,8 @@ async function ContenuCatalogue({ famille, locale, searchParams }: Props) {
   const params = analyserRequeteFamille(await searchParams, famille);
   const t = await getTranslations({ locale, namespace: "Catalogue" });
   const chemin = cheminPublic(locale, CATALOGUES[famille].chemin);
+  // 9.11 : attend la vraie requête ; pendant le prérendu, Next.js annulerait la lecture et le journal la prendrait pour une panne (« lecture impossible »).
+  await connection();
 
   let page;
   let univers;

@@ -15,7 +15,9 @@ const DOSSIER = DOSSIER_PAR_FAMILLE;
 // (produit physique) ou niveau (Kit, toujours disponible).
 // Utilisable côté serveur et côté client (« Voir plus » ajoute des cartes dans le navigateur).
 // niveau : h3 par défaut, h4 sous un titre de bloc de niveau 3 (espace personnel).
-export function CarteProduit({ produit, niveau = 3 }: { produit: Donnees; niveau?: 3 | 4 }) {
+// prioritaire (story 9.11) : carte visible dès l'arrivée sur mobile (les deux premières du catalogue) : photo préchargée, jamais différée,
+// demandée en priorité haute (image LCP du catalogue).
+export function CarteProduit({ produit, niveau = 3, prioritaire = false }: { produit: Donnees; niveau?: 3 | 4; prioritaire?: boolean }) {
   const Balise = niveau === 3 ? "h3" : "h4";
   const locale = useLocale() as Locale;
   const href = cheminPublic(locale, `${DOSSIER[produit.famille]}/${produit.slug}`);
@@ -25,7 +27,15 @@ export function CarteProduit({ produit, niveau = 3 }: { produit: Donnees; niveau
       className="relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary"
     >
       <div className="relative aspect-[4/5] w-full bg-background">
-        <Image src={produit.photoUrl} alt={produit.photoAlt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+        <Image
+          src={produit.photoUrl}
+          alt={produit.photoAlt}
+          fill
+          preload={prioritaire}
+          fetchPriority={prioritaire ? "high" : undefined}
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          className="object-cover"
+        />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Balise className="t-h3">

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Squelette } from "@/components/ui/Squelette";
 import { routing, type Locale } from "@/i18n/routing";
@@ -54,6 +55,8 @@ async function FormulaireSelonSession({ locale, searchParams }: { locale: Locale
   // Univers de la question d'accueil, dans la langue de la route. Lecture impossible : la question est omise (elle est facultative),
   // le reste de l'étape est inchangé.
   let univers: UniversChoix[] = [];
+  // 9.11 : attend la vraie requête ; pendant le prérendu, Next.js annulerait la lecture et le journal la prendrait pour une panne (« lecture impossible »).
+  await connection();
   try {
     univers = await lireUniversPublics(locale);
   } catch {

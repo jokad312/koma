@@ -70,3 +70,6 @@ docs/captures-accueil/
 
 # Captures avant/après de la story 9.16 a) (revue locale, jamais commitées)
 docs/captures-police/
+
+# Story 9.11 : mesures de performance (rapports Lighthouse, captures) : jamais dans Git.
+docs/mesures-perf/

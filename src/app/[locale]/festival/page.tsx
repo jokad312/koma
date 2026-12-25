@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ListeEvenements } from "@/components/festival/ListeEvenements";
 import { MessageEtat } from "@/components/ui/MessageEtat";
-import { Squelette } from "@/components/ui/Squelette";
+import { SqueletteListeEvenements } from "@/components/festival/SqueletteListeEvenements";
 import { TitreVitrine } from "@/components/ui/TitreVitrine";
 import { routing } from "@/i18n/routing";
 import { lireNomSite } from "@/lib/reglages";
@@ -16,17 +16,18 @@ import { listerEvenementsPublies } from "@/modules/evenements/queries-publiques"
 type Props = PageProps<"/[locale]/festival">;
 
 // Métadonnées de la liste : la première page est indexable avec sa canonique ; une page à nombre valide (?affiches=) est noindex, follow,
-// sans canonique. Un nombre illisible affiche la première page. Titre et description reprennent le nom de la rubrique : aucun texte inventé.
+// sans canonique. Un nombre illisible affiche la première page. Titre : le nom de la rubrique ; description : texte de Jonathan (9.11, 2026-12-05).
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Navigation.rubriques" });
+  const tm = await getTranslations({ locale, namespace: "Metadata.festival" });
   const affiches = analyserRequeteEvenements(await searchParams);
   return construireMetadata({
     locale,
     chemin: "/festival",
     titre: t("festival"),
-    description: t("festival"),
+    description: tm("description"),
     nomSite: await lireNomSite(),
     indexable: affiches === null,
     suivreLesLiens: true,
@@ -44,7 +45,7 @@ export default async function Festival({ params, searchParams }: Props) {
   return (
     <section className="flex flex-col gap-6">
       <TitreVitrine niveau={1}>{t("titre")}</TitreVitrine>
-      <Suspense fallback={<Squelette className="h-96 w-full" />}>
+      <Suspense fallback={<SqueletteListeEvenements />}>
         <ContenuFestival locale={locale} searchParams={searchParams} />
       </Suspense>
     </section>

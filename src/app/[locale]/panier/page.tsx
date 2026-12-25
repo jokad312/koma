@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PagePanier } from "@/components/panier/PagePanier";
-import { Squelette } from "@/components/ui/Squelette";
+import { SquelettePanier } from "@/components/panier/SquelettePanier";
 import { routing } from "@/i18n/routing";
 import { lireNomSite } from "@/lib/reglages";
 import { construireMetadata } from "@/lib/seo/metadata";
@@ -35,9 +35,12 @@ export default async function Panier({ params }: PageProps<"/[locale]/panier">) 
     <section className="flex flex-col items-stretch gap-6">
       <h1 className="t-h1">{t("titre")}</h1>
       {/* Le cookie du Panier est une donnée de requête : sous Suspense, le titre reste statique. */}
-      <Suspense fallback={<Squelette />}>
-        <PagePanier locale={locale} />
-      </Suspense>
+      {/* 9.11 : hauteur du squelette gardée même pour un Panier vide, sinon le pied de page remonte d'un coup (CLS mesuré à 0,27). */}
+      <div className="min-h-[44.75rem] lg:min-h-[38rem]">
+        <Suspense fallback={<SquelettePanier />}>
+          <PagePanier locale={locale} />
+        </Suspense>
+      </div>
     </section>
   );
 }

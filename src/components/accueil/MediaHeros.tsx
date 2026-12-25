@@ -10,6 +10,8 @@ type Props = {
   videoUrl: string | null;
   // detoure : photo détourée (fond transparent), posée en pied du cadre sans rognage (héros visiteur) ; sinon photo rectangulaire, remplissant un cadre arrondi.
   repli: { url: string; alt: string; detoure?: boolean } | null;
+  // Largeur réelle de la photo à l'écran (attribut sizes) : celle du cadre qui l'accueille.
+  sizes?: string;
 };
 
 const CLE_PAUSE = "ks-heros-pause";
@@ -54,12 +56,15 @@ function memoriserPause(valeur: boolean) {
 // Média du héros. La photo de repli est toujours rendue d'abord (aucun média inventé : sans photo ni vidéo, rien). La vidéo n'est montée qu'après
 // l'hydratation et jamais sous « mouvement réduit » (elle n'est alors pas chargée) ; elle remplace la photo seulement quand sa première image est
 // prête. Une vidéo en erreur ou non prise en charge laisse la photo. Vidéo muette, en boucle, sans information indispensable (aria-hidden).
-export function MediaHeros({ videoUrl, repli }: Props) {
+// Story 9.11 (gain 5) : avec une photo, la vidéo n'est montée qu'une fois la photo affichée (image LCP de l'accueil) et en preload="metadata" :
+// elle ne dispute pas le débit à la photo, et rien n'est téléchargé avant (les clients paient leurs données mobiles). Sans photo, tout de suite.
+export function MediaHeros({ videoUrl, repli, sizes = "(min-width: 1280px) 40vw, 100vw" }: Props) {
   const t = useTranslations("Accueil.heros");
   const reduit = useSyncExternalStore(suivreMouvement, mouvementReduit, () => true);
   const pause = useSyncExternalStore(suivrePause, pauseMemorisee, () => false);
   const [pret, setPret] = useState(false);
   const [erreur, setErreur] = useState(false);
+  const [photoAffichee, setPhotoAffichee] = useState(false);
   const refVideo = useRef<HTMLVideoElement>(null);
   const refMedia = useRef<HTMLDivElement>(null);
   const refImage = useRef<HTMLImageElement>(null);
@@ -75,21 +80,26 @@ export function MediaHeros({ videoUrl, repli }: Props) {
   }, []);
 
   const avecVideo = videoUrl !== null && !reduit && !erreur;
+  const videoMontee = avecVideo && (photoAffichee || !repli);
+  const surPhotoChargee = useCallback(() => {
+    setPhotoAffichee(true);
+    signalerCharge();
+  }, [signalerCharge]);
 
   // Image déjà chargée avant l'hydratation : l'événement onLoad ne viendrait jamais, complete le dit.
   useEffect(() => {
-    if (refImage.current?.complete) signalerCharge();
-  }, [signalerCharge]);
+    if (refImage.current?.complete) surPhotoChargee();
+  }, [surPhotoChargee]);
 
   // Lecture ou pause selon le choix mémorisé.
   useEffect(() => {
     const video = refVideo.current;
-    if (!video || !avecVideo) return;
+    if (!video || !videoMontee) return;
     if (pause) video.pause();
     else video.play().catch(() => {
       // Lecture automatique refusée par le navigateur : la vidéo reste sur sa première image, le bouton permet de la lancer.
     });
-  }, [pause, avecVideo, pret]);
+  }, [pause, videoMontee, pret]);
 
   // Parallaxe : coupée en mouvement réduit et quand la vidéo est en pause.
   useEffect(() => {
@@ -134,19 +144,22 @@ export function MediaHeros({ videoUrl, repli }: Props) {
               alt={repli.alt}
               fill
               priority
-              sizes="(min-width: 1280px) 40vw, 100vw"
+              // Pas de fetchPriority="high" (essai du 2026-12-25, 9.11) : aucun gain sous réseau réellement ralenti, LCP Lighthouse plus lent de 0,4 s.
+              sizes={sizes}
               className={repli.detoure ? "object-contain object-bottom" : "object-cover"}
-              onLoad={signalerCharge}
+              onLoad={surPhotoChargee}
+              // Photo en échec : la vidéo n'a plus rien à attendre.
+              onError={() => setPhotoAffichee(true)}
             />
           ) : null}
-          {avecVideo ? (
+          {videoMontee ? (
             <video
               ref={refVideo}
               src={videoUrl}
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               aria-hidden="true"
               tabIndex={-1}
               onLoadedData={() => {
@@ -159,7 +172,8 @@ export function MediaHeros({ videoUrl, repli }: Props) {
           ) : null}
         </div>
       </div>
-      {afficheVideo ? (
+      {/* En pause mémorisée, preload="metadata" peut ne jamais charger la première image (iOS, économie de données) : le bouton reste là pour lancer la lecture. */}
+      {afficheVideo || (videoMontee && pause) ? (
         <button
           type="button"
           aria-pressed={pause}
