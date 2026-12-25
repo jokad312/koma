@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { headers } from "next/headers";
 import { lireEnvServeur } from "@/lib/env";
+import { adresseVisiteur } from "@/lib/securite/adresse-visiteur";
 import { creerClientService } from "@/lib/supabase/service";
 import type { DependancesContact } from "./types";
 
@@ -13,8 +13,7 @@ export function dependances(): DependancesContact {
   return {
     empreinteValeur: hacher,
     empreinteClient: async () => {
-      const h = await headers();
-      const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null;
+      const ip = await adresseVisiteur();
       if (!ip) return null;
       return hacher(ip);
     },

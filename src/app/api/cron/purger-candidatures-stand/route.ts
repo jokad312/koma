@@ -6,7 +6,7 @@ import { purgerCandidaturesStand, type DependancesPurgeCandidatures } from "@/mo
 
 // Purge des photos et des liens Instagram des candidatures Stand (story 7.11) : 90 jours après l'Événement, ou après un refus ou une expiration.
 // POST seulement (action destructrice). Protégée par CRON_SECRET (en-tête Authorization: Bearer).
-// Pas encore planifiée : aucun domaine (Q-D1) ; la route est prête et testée (voir journal-enchainement.md).
+// Planifiée une fois par jour (migration 20270127100000_purges_planifiees.sql) ; rien ne part sans les secrets Vault site_url et cron_secret.
 
 function dependancesReelles(): DependancesPurgeCandidatures {
   const client = creerClientService();

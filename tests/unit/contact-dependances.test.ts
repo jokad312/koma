@@ -15,12 +15,15 @@ beforeEach(() => {
 });
 
 describe("câblage réel de modules/contact", () => {
-  it("empreinte : hachage de l'adresse (première de x-forwarded-for), jamais l'adresse brute", async () => {
-    faux.entetes.set("x-forwarded-for", "203.0.113.7, 10.0.0.1");
+  it("empreinte : hachage de l'adresse (la dernière de x-forwarded-for, celle du proxy), jamais l'adresse brute", async () => {
+    faux.entetes.set("x-forwarded-for", "198.51.100.1, 203.0.113.7");
     const a = await dependances().empreinteClient();
     expect(a).toMatch(/^[0-9a-f]{64}$/);
     expect(a).not.toContain("203.0.113.7");
     faux.entetes.set("x-forwarded-for", "203.0.113.7");
+    expect(await dependances().empreinteClient()).toBe(a);
+    // Une première adresse inventée par le client ne change rien : la limite ne se contourne pas.
+    faux.entetes.set("x-forwarded-for", "192.0.2.99, 203.0.113.7");
     expect(await dependances().empreinteClient()).toBe(a);
     faux.entetes.set("x-forwarded-for", "203.0.113.8");
     expect(await dependances().empreinteClient()).not.toBe(a);

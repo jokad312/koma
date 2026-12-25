@@ -2,7 +2,7 @@
 title: 'Story 9.11 : Performance avant la mise en ligne'
 type: 'chore'
 created: '2026-11-22'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'f7f2efaa0f6c2c44fe093b6acefb87b6e26d4683'
 review_loop_iteration: 0

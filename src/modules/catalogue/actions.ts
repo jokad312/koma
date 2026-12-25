@@ -30,6 +30,17 @@ export async function creerUnivers(entree: EntreeUnivers): Promise<EtatUnivers> 
   }
 }
 
+export async function renommerUnivers(entree: { id: string; nomFr: string }): Promise<EtatUnivers> {
+  try {
+    const resultat = await service.renommerUnivers(dependances(), entree);
+    if (!resultat.ok) return { statut: "erreur", erreur: resultat.erreur, champ: resultat.champ as ChampUnivers | undefined };
+    return { statut: "succes" };
+  } catch {
+    console.error("[catalogue] renommage d'univers : exception inattendue");
+    return { statut: "erreur", erreur: "generique" };
+  }
+}
+
 export async function enregistrerProduit(entree: EntreeProduit): Promise<EtatProduit> {
   try {
     const resultat = await service.enregistrerProduit(dependances(), entree);

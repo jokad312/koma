@@ -157,8 +157,8 @@ development_status:
   bug-a3-traduction-navigateur-dom: done
   a3-bis-nombres-non-traduits: done
   b-site-francais-uniquement: done
-  9-11-performance-avant-mise-en-ligne: in-progress
-  9-9-mise-en-ligne: backlog
+  9-11-performance-avant-mise-en-ligne: done
+  9-9-mise-en-ligne: in-progress
   epic-9-retrospective: optional
 action_items:
   - id: "epic-7-retro-item-1-planifier-les-tâches-serveur-de-purge-et"

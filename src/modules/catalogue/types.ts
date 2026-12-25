@@ -75,6 +75,7 @@ export type CodeErreurCatalogue =
   | "delai_manquant"
   | "nom_invalide"
   | "univers_existe"
+  | "univers_introuvable"
   | "produit_introuvable"
   | "format_invalide"
   | "fichier_trop_lourd"
@@ -276,6 +277,7 @@ export type DependancesCatalogue = {
   // Refuse (lève) si le Compte connecté n'a pas le droit ; renvoie l'auteur construit depuis la session vérifiée.
   exigerDroit(droit: Droit): Promise<{ auteur: AuteurCompte }>;
   ecrireUnivers(args: { auteur: AuteurCompte; nomFr: string; nomEn: string }): Promise<{ erreur: string | null; id: string | null }>;
+  renommerUnivers(args: { auteur: AuteurCompte; id: string; nomFr: string }): Promise<{ erreur: string | null }>;
   ecrireProduit(args: {
     auteur: AuteurCompte;
     id: string | null;

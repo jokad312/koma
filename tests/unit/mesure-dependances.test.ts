@@ -19,7 +19,8 @@ vi.mock("@/lib/supabase/service", () => ({
   }),
 }));
 
-import { dependancesMesure, derniereAdresse, hoteDuSite } from "@/modules/mesure/dependances";
+import { derniereAdresse } from "@/lib/securite/adresse-visiteur";
+import { dependancesMesure, hoteDuSite } from "@/modules/mesure/dependances";
 
 beforeEach(() => {
   etat.entetes = new Headers();

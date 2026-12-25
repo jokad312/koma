@@ -5,7 +5,7 @@ import { BUCKET_ATTENTE } from "@/lib/supabase/stockage";
 import { purgerGalerieAttente, type StockageAttente } from "@/modules/catalogue/purge";
 
 // Purge des originaux abandonnés de galerie-attente (plus de 24 h). POST seulement (action destructrice). Protégée par CRON_SECRET (en-tête Authorization: Bearer).
-// Pas encore planifiée : aucun domaine (Q-D1) ; la route est prête et testée (voir journal-enchainement.md).
+// Planifiée une fois par jour (migration 20270127100000_purges_planifiees.sql) ; rien ne part sans les secrets Vault site_url et cron_secret.
 
 function stockageReel(): StockageAttente {
   const bucket = creerClientService().storage.from(BUCKET_ATTENTE);

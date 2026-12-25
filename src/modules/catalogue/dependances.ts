@@ -64,6 +64,10 @@ export function dependances(): DependancesCatalogue {
       const { data, error } = await admin.rpc("creer_univers", { p_auteur: auteur as never, p_nom_fr: nomFr, p_nom_en: nomEn });
       return { erreur: error ? error.message : null, id: typeof data === "string" ? data : null };
     },
+    renommerUnivers: async ({ auteur, id, nomFr }) => {
+      const { error } = await admin.rpc("renommer_univers", { p_auteur: auteur as never, p_univers: id, p_nom_fr: nomFr });
+      return { erreur: error ? error.message : null };
+    },
     ecrireProduit: async ({ auteur, id, produit, variantes }) => {
       const { data, error } = await admin.rpc("enregistrer_produit", {
         p_auteur: auteur as never,

@@ -1914,12 +1914,28 @@
     },
     "univers": {
       "titre": "Univers",
-      "intro": "Les univers servent à classer tes produits et à poser une question aux nouveaux Comptes. Aucun n'existe au départ. Un univers créé ici ne peut pas être renommé ni supprimé pour le moment.",
+      "intro": "Les univers servent à classer tes produits et à poser une question aux nouveaux Comptes. Aucun n'existe au départ. Un univers peut être renommé, pas supprimé.",
       "liste": {
         "titre": "Univers existants",
         "nombre": "{nombre, plural, =0 {Aucun univers} one {<nb>#</nb> univers} other {<nb>#</nb> univers}}",
         "vide": "Aucun univers pour le moment.",
         "noms": "{fr} (anglais : {en})"
+      },
+      "renommer": {
+        "bouton": "Renommer",
+        "boutonNomme": "Renommer {nom}",
+        "champ": "Nouveau nom de {nom}",
+        "enregistrer": "Enregistrer",
+        "enCours": "Enregistrement…",
+        "annuler": "Annuler",
+        "succes": "Univers renommé.",
+        "erreurs": {
+          "nom_invalide": "Le nom doit avoir de 1 à 60 caractères.",
+          "univers_existe": "Un univers porte déjà ce nom.",
+          "univers_introuvable": "Cet univers n'existe plus. Recharge la page.",
+          "non_autorise": "Tu n'as plus le droit de renommer des univers. Recharge la page ou reconnecte-toi.",
+          "generique": "L'univers n'a pas pu être renommé. Ta saisie est conservée : réessaie."
+        }
       },
       "erreurLecture": "Les univers n'ont pas pu être lus. Recharge la page.",
       "formulaire": {

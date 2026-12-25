@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { creerUnivers, enregistrerProduit } from "@/modules/catalogue/service";
+import { creerUnivers, enregistrerProduit, renommerUnivers } from "@/modules/catalogue/service";
 import type { EntreeProduit } from "@/modules/catalogue/types";
 import { creerTestDependancesCatalogue, TEST_ADMIN_ID } from "../doubles/TEST_dependances-catalogue";
 
@@ -102,6 +102,40 @@ describe("creerUnivers", () => {
   it("réponse sans identifiant : pas de succès", async () => {
     const { deps } = creerTestDependancesCatalogue({ idUnivers: null });
     expect(await creerUnivers(deps, { nomFr: "a", nomEn: "b" })).toEqual({ ok: false, erreur: "generique" });
+  });
+});
+
+describe("renommerUnivers", () => {
+  const ID = "00000000-0000-4000-8000-0000000000d1";
+
+  it("nom rogné, droit d'abord, puis cache public vidé", async () => {
+    const { deps, appels } = creerTestDependancesCatalogue();
+    expect(await renommerUnivers(deps, { id: ID, nomFr: "  Nouveau  " })).toEqual({ ok: true });
+    expect(appels.ordre).toEqual(["droit", "renommage", "invalidation"]);
+    expect(appels.droits).toEqual(["produits.modifier"]);
+    expect(appels.renommages).toEqual([{ auteur: { type: "compte", id: TEST_ADMIN_ID, role: "admin" }, id: ID, nomFr: "Nouveau" }]);
+  });
+
+  it("identifiant ou nom invalide, droit refusé : rien n'est écrit", async () => {
+    const { deps, appels } = creerTestDependancesCatalogue();
+    expect(await renommerUnivers(deps, { id: "x", nomFr: "a" })).toEqual({ ok: false, erreur: "univers_introuvable" });
+    expect(await renommerUnivers(deps, { id: ID, nomFr: "  " })).toEqual({ ok: false, erreur: "nom_invalide", champ: "nom_fr" });
+    expect(appels.renommages).toEqual([]);
+    const refuse = creerTestDependancesCatalogue({ droit: "KS_DROIT_REFUSE" });
+    expect(await renommerUnivers(refuse.deps, { id: ID, nomFr: "a" })).toEqual({ ok: false, erreur: "non_autorise" });
+    expect(refuse.appels.renommages).toEqual([]);
+  });
+
+  it.each([
+    ["KS_UNIVERS_EXISTE", "univers_existe"],
+    ["KS_UNIVERS_INVALIDE", "nom_invalide"],
+    ["KS_UNIVERS_INTROUVABLE", "univers_introuvable"],
+    ["KS_DROIT_REFUSE", "non_autorise"],
+    ["boom", "generique"],
+  ])("refus de la base %s : %s, cache non vidé", async (erreurUnivers, erreur) => {
+    const { deps, appels } = creerTestDependancesCatalogue({ erreurUnivers });
+    expect(await renommerUnivers(deps, { id: ID, nomFr: "a" })).toEqual({ ok: false, erreur });
+    expect(appels.invalidations).toBe(0);
   });
 });
 

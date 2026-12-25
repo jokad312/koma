@@ -7,22 +7,29 @@ type Options = {
   adresseSupabase?: string;
   // Nom d'hôte du CDN de la bibliothèque Bunny publique (vidéo du héros) : seule source de média externe.
   hoteVideoPublic?: string | null;
+  // Nom d'hôte du CDN de la bibliothèque Bunny privée (vidéos complètes des Kits) : le lecteur y charge playlist, segments et sous-titres signés.
+  hoteVideoPrive?: string | null;
   production: boolean;
 };
 
-// CSP en mode Report-Only (story 1.4) : elle ne bloque rien, elle laisse le navigateur signaler. 'unsafe-inline' couvre le script
-// du thème, la garde contre la traduction du navigateur (bug A3, même <script> de <head> : SCRIPT_TETE) et les scripts de Next ;
-// la story 9.9 passe en mode strict (nonce si nécessaire) : ce script de <head> fait partie de ceux qui recevront le nonce.
-export function politiqueContenu({ adresseSupabase, hoteVideoPublic, production, scan = false }: Pick<Options, "adresseSupabase" | "hoteVideoPublic" | "production" | "scan">): string {
+// CSP (story 1.4, bloquante en production depuis la story 9.9 a). Sans nonce : la documentation de Next 16 le dit incompatible avec le prérendu
+// partiel, que tout le site utilise. 'unsafe-inline' reste donc pour les scripts de Next et celui de <head> (thème, garde contre la traduction du
+// navigateur : SCRIPT_TETE) ; ce que la politique bloque, ce sont les origines tierces. Toute nouvelle origine chargée par le navigateur s'ajoute ici.
+// La politique est celle du document chargé : une navigation interne la garde. Elle doit donc convenir à toutes les pages (sauf le Scan, à part).
+export function politiqueContenu({ adresseSupabase, hoteVideoPublic, hoteVideoPrive, production, scan = false }: Omit<Options, "adresseSite">): string {
   const cdnPublic = hoteVideoPublic ? `https://${hoteVideoPublic}` : null;
+  const cdnPrive = hoteVideoPrive ? `https://${hoteVideoPrive}` : null;
   // L'envoi TUS de la vidéo du héros part du navigateur vers l'API de Bunny (admin seulement). L'extrait d'un Kit (story 3.3) est lu en HLS
   // par hls.js : playlist, segments et sous-titres sont chargés depuis le CDN public, puis joués depuis une source blob:.
-  const connexions = ["'self'", adresseSupabase, "https://video.bunnycdn.com", cdnPublic].filter(Boolean).join(" ");
-  const medias = ["'self'", "blob:", cdnPublic].filter(Boolean).join(" ");
-  // Affiche de l'extrait (thumbnail.jpg du CDN public).
-  const images = ["'self'", "data:", "blob:", cdnPublic].filter(Boolean).join(" ");
+  const connexions = ["'self'", adresseSupabase, "https://video.bunnycdn.com", cdnPublic, cdnPrive].filter(Boolean).join(" ");
+  const medias = ["'self'", "blob:", cdnPublic, cdnPrive].filter(Boolean).join(" ");
+  // Affiche de l'extrait (thumbnail.jpg du CDN public). Supabase : images affichées sans l'optimisation de Next (listes de l'admin, blog,
+  // Bibliothèque) et aperçus signés des buckets privés (candidatures de Stand, photos de clients).
+  const images = ["'self'", "data:", "blob:", adresseSupabase, cdnPublic].filter(Boolean).join(" ");
   // 'wasm-unsafe-eval' : compilation du lecteur de Code QR (WebAssembly, servi par le site lui-même) ; réservé à la page de Scan.
   const scripts = ["'self'", "'unsafe-inline'", scan ? "'wasm-unsafe-eval'" : null, production ? null : "'unsafe-eval'"].filter(Boolean).join(" ");
+  // « Continuer avec Google » envoyé avant l'hydratation : le formulaire est redirigé vers Supabase Auth puis vers Google, et form-action suit les redirections.
+  const formulaires = ["'self'", adresseSupabase, "https://accounts.google.com"].filter(Boolean).join(" ");
   return [
     "default-src 'self'",
     `script-src ${scripts}`,
@@ -36,7 +43,7 @@ export function politiqueContenu({ adresseSupabase, hoteVideoPublic, production,
     scan ? "worker-src 'self'" : "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    `form-action ${formulaires}`,
     "frame-ancestors 'none'",
   ].join("; ");
 }
@@ -61,13 +68,14 @@ export function entetesServiceWorker(): EnteteHttp[] {
 }
 
 // HSTS seulement en production et sur une adresse https : jamais sur http://localhost.
-export function entetesSecurite({ adresseSite, adresseSupabase, hoteVideoPublic, production, scan = false }: Options): EnteteHttp[] {
+export function entetesSecurite({ adresseSite, adresseSupabase, hoteVideoPublic, hoteVideoPrive, production, scan = false }: Options): EnteteHttp[] {
   const entetes: EnteteHttp[] = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Permissions-Policy", value: scan ? PERMISSIONS_SCAN : PERMISSIONS },
-    { key: "Content-Security-Policy-Report-Only", value: politiqueContenu({ adresseSupabase, hoteVideoPublic, production, scan }) },
+    // En développement, la politique signale sans bloquer (Report-Only).
+    { key: production ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only", value: politiqueContenu({ adresseSupabase, hoteVideoPublic, hoteVideoPrive, production, scan }) },
   ];
   if (production && adresseSite?.startsWith("https://")) {
     entetes.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });

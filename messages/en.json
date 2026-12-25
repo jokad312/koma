@@ -1914,12 +1914,28 @@
     },
     "univers": {
       "titre": "Universes",
-      "intro": "Universes classify your products and feed a question asked to new Accounts. None exists at the start. A universe created here cannot be renamed or deleted for now.",
+      "intro": "Universes classify your products and feed a question asked to new Accounts. None exists at the start. A universe can be renamed, not deleted.",
       "liste": {
         "titre": "Existing universes",
         "nombre": "{nombre, plural, =0 {No universes} one {<nb>#</nb> universe} other {<nb>#</nb> universes}}",
         "vide": "No universes yet.",
         "noms": "{en} (French: {fr})"
+      },
+      "renommer": {
+        "bouton": "Rename",
+        "boutonNomme": "Rename {nom}",
+        "champ": "New name for {nom}",
+        "enregistrer": "Save",
+        "enCours": "Saving…",
+        "annuler": "Cancel",
+        "succes": "Universe renamed.",
+        "erreurs": {
+          "nom_invalide": "The name must be 1 to 60 characters long.",
+          "univers_existe": "A universe already has this name.",
+          "univers_introuvable": "This universe no longer exists. Reload the page.",
+          "non_autorise": "You no longer have the right to rename universes. Reload the page or sign in again.",
+          "generique": "The universe could not be renamed. Your input is kept: try again."
+        }
       },
       "erreurLecture": "The universes could not be loaded. Reload the page.",
       "formulaire": {
