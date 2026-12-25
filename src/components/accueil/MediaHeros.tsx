@@ -10,6 +10,8 @@ type Props = {
   videoUrl: string | null;
   // detoure : photo détourée (fond transparent), posée en pied du cadre sans rognage (héros visiteur) ; sinon photo rectangulaire, remplissant un cadre arrondi.
   repli: { url: string; alt: string; detoure?: boolean } | null;
+  // Largeur réelle de la photo à l'écran (attribut sizes) : celle du cadre qui l'accueille.
+  sizes?: string;
 };
 
 const CLE_PAUSE = "ks-heros-pause";
@@ -56,7 +58,7 @@ function memoriserPause(valeur: boolean) {
 // prête. Une vidéo en erreur ou non prise en charge laisse la photo. Vidéo muette, en boucle, sans information indispensable (aria-hidden).
 // Story 9.11 (gain 5) : avec une photo, la vidéo n'est montée qu'une fois la photo affichée (image LCP de l'accueil) et en preload="metadata" :
 // elle ne dispute pas le débit à la photo, et rien n'est téléchargé avant (les clients paient leurs données mobiles). Sans photo, tout de suite.
-export function MediaHeros({ videoUrl, repli }: Props) {
+export function MediaHeros({ videoUrl, repli, sizes = "(min-width: 1280px) 40vw, 100vw" }: Props) {
   const t = useTranslations("Accueil.heros");
   const reduit = useSyncExternalStore(suivreMouvement, mouvementReduit, () => true);
   const pause = useSyncExternalStore(suivrePause, pauseMemorisee, () => false);
@@ -142,7 +144,8 @@ export function MediaHeros({ videoUrl, repli }: Props) {
               alt={repli.alt}
               fill
               priority
-              sizes="(min-width: 1280px) 40vw, 100vw"
+              // Pas de fetchPriority="high" (essai du 2026-12-25, 9.11) : aucun gain sous réseau réellement ralenti, LCP Lighthouse plus lent de 0,4 s.
+              sizes={sizes}
               className={repli.detoure ? "object-contain object-bottom" : "object-cover"}
               onLoad={surPhotoChargee}
             />

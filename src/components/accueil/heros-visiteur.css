@@ -209,6 +209,20 @@
   z-index: 2;
   height: 26rem;
 }
+.hv-place-media {
+  height: 26rem;
+}
+/* Rangée (cartes de 250 px + 4 px de marge), écart de 16 px et bouton rond de 52 px. */
+.hv-place-cartes {
+  height: 322px;
+}
+/* Ordinateur : la photo et les cartes sont hors du flux, dans un cadre de hauteur fixe ; rien à réserver. */
+@media (min-width: 1280px) {
+  .hv-place-media,
+  .hv-place-cartes {
+    display: none;
+  }
+}
 .hv-lueur {
   position: absolute;
   inset: 0;

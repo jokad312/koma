@@ -22,6 +22,9 @@ import { nb } from "@/components/ui/Nombre";
 
 const DOSSIER = DOSSIER_PAR_FAMILLE;
 
+// Largeur de .hv-photo (heros-visiteur.css) : 75 % d'un média de 560 px au plus dès 1280 px ; 80 % de la page en une colonne.
+const SIZES_PHOTO = "(min-width: 1280px) 420px, 80vw";
+
 async function Media({ locale }: { locale: Locale }) {
   const heros = await lireHeros(locale);
   if (!heros) return null;
@@ -31,7 +34,7 @@ async function Media({ locale }: { locale: Locale }) {
     <div className="hv-media">
       <div aria-hidden="true" className="hv-lueur" />
       <div className="hv-photo">
-        <MediaHeros videoUrl={heros.videoUrl} repli={repli} />
+        <MediaHeros videoUrl={heros.videoUrl} repli={repli} sizes={SIZES_PHOTO} />
       </div>
     </div>
   );
@@ -152,10 +155,11 @@ export async function HerosVisiteur({ locale }: { locale: Locale }) {
               {t("decouvrirKits")}
             </Link>
           </div>
-          <Suspense fallback={null}>
+          {/* 9.11 : place réservée, vide (jamais de squelette sur le héros), pour que « Catégories » ne descende pas à l'arrivée de la photo et des cartes. */}
+          <Suspense fallback={<div aria-hidden="true" className="hv-place-media" />}>
             <Media locale={locale} />
           </Suspense>
-          <Suspense fallback={null}>
+          <Suspense fallback={<div aria-hidden="true" className="hv-place-cartes" />}>
             <Cartes locale={locale} />
           </Suspense>
           <p className="hv-signature">{t("signature")}</p>

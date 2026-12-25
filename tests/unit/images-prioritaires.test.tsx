@@ -18,15 +18,16 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 vi.mock("next/image", () => ({
-  default: ({ src, alt, preload, priority, fetchPriority }: { src: string; alt: string; preload?: boolean; priority?: boolean; fetchPriority?: string }) => (
+  default: ({ src, alt, preload, priority, fetchPriority, sizes }: { src: string; alt: string; sizes?: string; preload?: boolean; priority?: boolean; fetchPriority?: string }) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} data-preload={String(Boolean(preload || priority))} data-fetchpriority={fetchPriority ?? "auto"} />
+    <img src={src} alt={alt} sizes={sizes} data-preload={String(Boolean(preload || priority))} data-fetchpriority={fetchPriority ?? "auto"} />
   ),
 }));
 
 import { GrilleProduits } from "@/components/catalogue/GrilleProduits";
 import { ListeEvenements } from "@/components/festival/ListeEvenements";
 import type { CarteProduit } from "@/modules/catalogue/types";
+import { MediaHeros } from "@/components/accueil/MediaHeros";
 import type { CarteEvenement } from "@/modules/evenements/types";
 
 const produit = (n: number): CarteProduit => ({
@@ -72,5 +73,12 @@ describe("Images prioritaires (9.11)", () => {
     expect(etat("TEST_Affiche 1")).toEqual(["true", "high"]);
     expect(etat("TEST_Affiche 2")).toEqual(["false", "auto"]);
     expect(etat("TEST_Affiche 3")).toEqual(["false", "auto"]);
+  });
+
+  it("héros de l'accueil : photo préchargée, demandée à la largeur de son cadre", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
+    rendre(<MediaHeros videoUrl={null} repli={{ url: "https://exemple.invalid/p.webp", alt: "TEST_ héros" }} sizes="80vw" />);
+    const img = screen.getByAltText("TEST_ héros") as HTMLImageElement;
+    expect([img.dataset.preload, img.sizes]).toEqual(["true", "80vw"]);
   });
 });
