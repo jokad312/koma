@@ -73,10 +73,10 @@ context:
 **Execution:**
 - [x] `.gitignore` -- ajouter `docs/mesures-perf/` -- mesures hors Git.
 - [x] `scripts/mesurer-perf.mjs` -- créer : TEST_ (sur le modèle de `captures-police.mjs`), panier rempli, Lighthouse ×3 par page via `npx lighthouse@12.8.2`, médianes, `resume.json`, nettoyage et comptage TEST_ ; mode `verifier` ; interactions par `getByRole` avec effet vérifié -- mesure reproductible avant/après.
-- [ ] `docs/mesures-perf/avant/` -- lancer la mesure AVANT et les captures AVANT (`scripts/captures-police.mjs`, dossier `docs/mesures-perf/captures/avant`).
-- [ ] `_bmad-output/implementation-artifacts/rapport-perf-9-11.md` -- tableau AVANT par page + les 5 gains classés -- puis **HALT : choix de Jonathan**.
-- [ ] fichiers désignés par les gains choisis -- appliquer un gain à la fois, tests unitaires ou e2e pour chacun (ex. : test qui vérifie que les espaces de noms passés au client couvrent tous les `useTranslations` des composants client).
-- [ ] mesure et captures APRÈS ; rapport complété (avant/après, écarts visibles).
+- [x] `docs/mesures-perf/avant/` -- lancer la mesure AVANT et les captures AVANT (`scripts/captures-police.mjs`, dossier `docs/mesures-perf/captures/avant`).
+- [x] `_bmad-output/implementation-artifacts/rapport-perf-9-11.md` -- tableau AVANT par page + les 5 gains classés -- puis **HALT : choix de Jonathan**.
+- [x] fichiers désignés par les gains choisis -- appliquer un gain à la fois, tests unitaires ou e2e pour chacun (ex. : test qui vérifie que les espaces de noms passés au client couvrent tous les `useTranslations` des composants client).
+- [x] mesure et captures APRÈS ; rapport complété (avant/après, écarts visibles).
 
 **Acceptance Criteria:**
 - Given le build de production, when `node scripts/mesurer-perf.mjs avant` puis `apres` tournent, then le rapport donne pour les sept pages LCP, CLS, INP/TBT, poids total et poids JS, avant et après.
